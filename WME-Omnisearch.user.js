@@ -9,7 +9,7 @@
 // @name:he      WME Omnisearch
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNCcgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0Jz48Y2lyY2xlIGN4PScxMCcgY3k9JzEwJyByPSc2LjcnIGZpbGw9J25vbmUnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPScyLjYnLz48cGF0aCBkPSdNMTUuMiAxNS4yIEwyMC42IDIwLjYnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPSczLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMCA1LjYgTDExLjEgOC45IEwxNC40IDEwIEwxMS4xIDExLjEgTDEwIDE0LjQgTDguOSAxMS4xIEw1LjYgMTAgTDguOSA4LjkgWicgZmlsbD0nI2ZiOGMwMCcvPjwvc3ZnPg==
 // @namespace    https://github.com/DrSlump34
-// @version      0.07.07
+// @version      0.07.08
 // @description  Search everything from one box (Ctrl+K): streets, house numbers, Waze places, cities, editors, segment/node/place IDs, WME permalinks, links from other maps, coordinates (decimal, DMS, Lambert 93, Plus Codes) and Google places.
 // @description:fr Tout chercher depuis un seul champ (Ctrl+K) : voies, numéros, lieux Waze, villes, éditeurs, ID de segment, de nœud ou de lieu, permaliens WME, liens d'autres cartes, coordonnées (décimales, DMS, Lambert 93, Plus Codes) et lieux Google.
 // @description:de Alles aus einem Feld suchen (Strg+K): Straßen, Hausnummern, Waze-Orte, Städte, Editoren, Segment-, Knoten- und Orts-IDs, WME-Permalinks, Links anderer Karten, Koordinaten (dezimal, GMS, Lambert 93, Plus Codes) und Google-Orte.
@@ -5059,17 +5059,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
     // =====================================================================
 
     // ─── VERSION MINIMALE ET INTÉGRITÉ (consignes de l'auteur, 11/10/2026) ───────────────────────
-    // Au démarrage, le script lit version-min.json à la racine de son dépôt GitHub. Il NE DÉMARRE PAS :
-    //  - si sa version est plus ancienne que `min` (version retirée après une correction) ;
-    //  - si son code ne correspond pas à l'empreinte publiée pour sa version (`empreintes`) — copie
-    //    modifiée ou abîmée. L'empreinte est un SHA-256 du code, sans les lignes @downloadURL et
-    //    @updateURL que GreasyFork réécrit ;
-    //  - si le gestionnaire de scripts ne lui donne pas son code (Tampermonkey requis : choix de l'auteur) ;
-    //  - si sa version n'est pas publiée (absente de `empreintes`) — sauf pour l'auteur, qui essaie ses
-    //    versions avant de les publier.
-    // Fichier injoignable ou illisible : le script démarre (une panne de GitHub ne doit pas paralyser
-    // les éditeurs). ⚠️ Tout cela tourne dans le navigateur : il arrête la copie périmée ou bricolée,
-    // pas celui qui retire ces lignes ; la vraie barrière reste côté Waze.
+    // Au démarrage, le script lit version-min.json dans son dépôt GitHub et ne démarre pas si sa version
+    // est retirée (plus ancienne que `min`) ou si son code ne correspond pas à la version publiée.
+    // Fichier injoignable : le script démarre (une panne de GitHub ne doit pas paralyser les éditeurs).
     const _VM_URL = 'https://raw.githubusercontent.com/DrSlump34/WME-Omnisearch/master/version-min.json';
     const _VM_MAJ = URL_GF;
     const _vmCmp = (a, b) => {
@@ -5086,10 +5078,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         } catch (e) { res(null); }
     });
     const _vmHx = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x >>> 0; };
-    // L'auteur essaie ses versions avant de les publier. ⚠️ Le contrôle tourne au DÉBUT du démarrage, souvent
-    // AVANT que WME ait chargé le profil : getUserInfo() rend alors un pseudo vide (mesuré le 11/10/2026 —
-    // une version non publiée bloquée chez l'auteur). On attend donc le pseudo jusqu'à 10 s, puis on essaie
-    // la session Discuss (même site, mêmes cookies).
+    // ⚠️ Au démarrage, getUserInfo() rend souvent un pseudo vide (profil pas chargé) : attente jusqu'à 10 s, puis session Discuss.
     const _vmAuteur = async () => {
         const estAuteur = n => !!n && _vmHx(String(n).toLowerCase()) === 0xc0bef069;
         try {
@@ -5115,15 +5104,13 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
     };
     // Rend null (démarrer) ou le motif du refus : 'retiree', 'modifiee', 'source', 'inconnue'.
-    // L'empreinte calculée est écrite dans la console : c'est le contrôle de l'auteur au moment de publier.
     const _vmVerdict = async () => {
-        // Le texte de l'enveloppe du script, tel que le navigateur l'a chargé (indépendant du gestionnaire).
         const src = (() => { try { return _wmeIntegre.toString(); } catch (e) { return ''; } })();
         let h = '';
         if (typeof src === 'string' && src.length) {
             try { h = await _vmEmpreinte(src); console.info('[' + String(SCRIPT_NAME) + ' v' + String(VERSION) + '] empreinte ' + h); } catch (e) { h = ''; }
         }
-        // Lisible depuis la page (les journaux d'un script Tampermonkey n'y arrivent pas) : l'empreinte, ou 'sans-source'.
+        // Lisible depuis la page : les journaux d'un script Tampermonkey n'y arrivent pas.
         try { document.documentElement.setAttribute('data-vm-' + _vmHx(_VM_URL).toString(36), h || 'sans-source'); } catch (e) { }
         const j = await _vmJson();
         if (!j || typeof j !== 'object') return null;
