@@ -9,15 +9,15 @@
 // @name:he      WME Omnisearch
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNCcgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0Jz48Y2lyY2xlIGN4PScxMCcgY3k9JzEwJyByPSc2LjcnIGZpbGw9J25vbmUnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPScyLjYnLz48cGF0aCBkPSdNMTUuMiAxNS4yIEwyMC42IDIwLjYnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPSczLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMCA1LjYgTDExLjEgOC45IEwxNC40IDEwIEwxMS4xIDExLjEgTDEwIDE0LjQgTDguOSAxMS4xIEw1LjYgMTAgTDguOSA4LjkgWicgZmlsbD0nI2ZiOGMwMCcvPjwvc3ZnPg==
 // @namespace    https://github.com/DrSlump34
-// @version      0.07.08
-// @description  Search everything from one box (Ctrl+K): streets, house numbers, Waze places, cities, editors, segment/node/place IDs, WME permalinks, links from other maps, coordinates (decimal, DMS, Lambert 93, Plus Codes) and Google places.
-// @description:fr Tout chercher depuis un seul champ (Ctrl+K) : voies, numéros, lieux Waze, villes, éditeurs, ID de segment, de nœud ou de lieu, permaliens WME, liens d'autres cartes, coordonnées (décimales, DMS, Lambert 93, Plus Codes) et lieux Google.
-// @description:de Alles aus einem Feld suchen (Strg+K): Straßen, Hausnummern, Waze-Orte, Städte, Editoren, Segment-, Knoten- und Orts-IDs, WME-Permalinks, Links anderer Karten, Koordinaten (dezimal, GMS, Lambert 93, Plus Codes) und Google-Orte.
-// @description:es Buscarlo todo desde un solo campo (Ctrl+K): calles, números, lugares de Waze, ciudades, editores, ID de segmento, nodo o lugar, enlaces permanentes de WME, enlaces de otros mapas, coordenadas (decimales, GMS, Lambert 93, Plus Codes) y lugares de Google.
-// @description:it Cercare tutto da un solo campo (Ctrl+K): strade, numeri civici, luoghi Waze, città, editor, ID di segmento, nodo o luogo, permalink WME, link di altre mappe, coordinate (decimali, GMS, Lambert 93, Plus Code) e luoghi Google.
-// @description:pt-BR Buscar tudo em um só campo (Ctrl+K): ruas, números, lugares do Waze, cidades, editores, IDs de segmento, nó ou lugar, permalinks do WME, links de outros mapas, coordenadas (decimais, GMS, Lambert 93, Plus Codes) e lugares do Google.
-// @description:pt Pesquisar tudo num só campo (Ctrl+K): ruas, números de porta, locais Waze, cidades, editores, IDs de segmento, nó ou local, permalinks do WME, ligações de outros mapas, coordenadas (decimais, GMS, Lambert 93, Plus Codes) e locais Google.
-// @description:he חיפוש של הכול משדה אחד (Ctrl+K): רחובות, מספרי בתים, מקומות Waze, ערים, עורכים, מזהי מקטע, צומת או מקום, קישורי WME קבועים, קישורים ממפות אחרות, קואורדינטות ומקומות Google.
+// @version      0.08.06
+// @description  Search everything from one box (Ctrl+K): streets, house numbers, Waze places, cities, editors, any object by its ID (segment, node, place, update request, camera…), WME permalinks, links from other maps, coordinates (decimal, DMS, Lambert 93, Plus Codes) and Google places.
+// @description:fr Tout chercher depuis un seul champ (Ctrl+K) : voies, numéros, lieux Waze, villes, éditeurs, tout objet par son ID (segment, nœud, lieu, UR, radar…), permaliens WME, liens d'autres cartes, coordonnées (décimales, DMS, Lambert 93, Plus Codes) et lieux Google.
+// @description:de Alles aus einem Feld suchen (Strg+K): Straßen, Hausnummern, Waze-Orte, Städte, Editoren, jedes Objekt per ID (Segment, Knoten, Ort, Update Request, Blitzer…), WME-Permalinks, Links anderer Karten, Koordinaten (dezimal, GMS, Lambert 93, Plus Codes) und Google-Orte.
+// @description:es Buscarlo todo desde un solo campo (Ctrl+K): calles, números, lugares de Waze, ciudades, editores, cualquier objeto por su ID (segmento, nodo, lugar, UR, radar…), enlaces permanentes de WME, enlaces de otros mapas, coordenadas (decimales, GMS, Lambert 93, Plus Codes) y lugares de Google.
+// @description:it Cercare tutto da un solo campo (Ctrl+K): strade, numeri civici, luoghi Waze, città, editor, qualsiasi oggetto per ID (segmento, nodo, luogo, UR, autovelox…), permalink WME, link di altre mappe, coordinate (decimali, GMS, Lambert 93, Plus Code) e luoghi Google.
+// @description:pt-BR Buscar tudo em um só campo (Ctrl+K): ruas, números, lugares do Waze, cidades, editores, qualquer objeto pelo ID (segmento, nó, lugar, UR, radar…), permalinks do WME, links de outros mapas, coordenadas (decimais, GMS, Lambert 93, Plus Codes) e lugares do Google.
+// @description:pt Pesquisar tudo num só campo (Ctrl+K): ruas, números de porta, locais Waze, cidades, editores, qualquer objeto pelo ID (segmento, nó, local, UR, radar…), permalinks do WME, ligações de outros mapas, coordenadas (decimais, GMS, Lambert 93, Plus Codes) e locais Google.
+// @description:he חיפוש של הכול משדה אחד (Ctrl+K): רחובות, מספרי בתים, מקומות Waze, ערים, עורכים, כל אובייקט לפי מזהה (מקטע, צומת, מקום, UR, מצלמה…), קישורי WME קבועים, קישורים ממפות אחרות, קואורדינטות ומקומות Google.
 // @author       DrSlump34
 // @copyright    DrSlump34 2026
 // @license      MIT
@@ -46,15 +46,19 @@
  *  permalien, ni des coordonnées, ni un lien Google Maps, ni les lieux Google. Ce script ouvre une
  *  palette (Ctrl+K, ou /) qui comprend tout cela d'un seul champ.
  *
- *  Trois sources, dans cet ordre :
+ *  Quatre sources, dans cet ordre :
  *   ① ce qui est TAPÉ : permaliens, liens d'autres cartes, coordonnées, Plus Codes, ID — sans réseau ;
  *   ② ce que WME a CHARGÉ : voies (et noms alternatifs), numéros, lieux, villes, zones, éditeurs ;
- *   ③ Google Places, par la bibliothèque que WME charge déjà (aucune clé, aucun service tiers).
+ *   ③ les services de l'ÉDITEUR lui-même (même site, session de l'éditeur) : lieux Waze par leur nom,
+ *      objets par leur ID, fermetures, UR et MTE, historique, sujets Discuss ;
+ *   ④ Google Places, par la bibliothèque que WME charge déjà (aucune clé), et, en France si l'éditeur
+ *      l'allume, l'API Recherche d'entreprises de l'État.
  *
- *  Waze n'expose aucun objet de carte par ID (mesuré le 30/10/2026 : Features?segments=… répond
- *  406). Mais l'HISTORIQUE d'un objet se demande par son seul ID (ElementHistory) et porte souvent
- *  une géométrie ou une ville : un ID absent est ainsi localisé n'importe où (34 segments sur 40
- *  à Lyon, le 30/10/2026), puis trouvé exactement par la carte AUTOUR de ce point, dalle par dalle
+ *  Un ID se demande au service gRPC de l'éditeur, celui dont WME se sert pour lire ses objets
+ *  (`batchGetMapFeatures`, `getMapUpdateRequest`, mesuré le 18/11/2026) : segment, nœud, lieu, carrefour
+ *  complexe, zone réglementée, note, zones (radar, ralentisseur…) et UR, où qu'ils soient. Si le service
+ *  ne le connaît pas ou ne répond pas, l'HISTORIQUE de l'objet (ElementHistory) porte souvent une
+ *  géométrie ou une ville : l'objet est alors cherché dans la carte AUTOUR de ce point, dalle par dalle
  *  — les requêtes mêmes que WME fait en se déplaçant. Sans indice, on cherche autour de l'écran.
  *  (w-tools.org, dont dépendait WME Enhanced Search, ne se résout plus le 30/10/2026.)
  *
@@ -140,7 +144,7 @@
             hKeysT: 'Keyboard',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through the results; the map shows the one you are on.</td></tr><tr><td><kbd>Enter</kbd></td><td>Go there and select it.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copy its permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Open it in a new tab.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Open the Google Maps place of a Waze place linked to Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Next filter (streets, places…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Close.</td></tr></table>',
             hSrcT: 'Where the results come from',
-            hSrcB: '<p>Streets, numbers, places and cities come from what WME has <b>loaded</b>: the area on screen and a little around it. Move or zoom out to search further. Waze places are also found by name anywhere, through the search service of WME itself (same site, your own access).</p><p>Waze does not give a script an object by ID, but it gives its <b>history</b>, which often carries a position: a missing segment, node or place ID is thus located anywhere, then found exactly in the map around that point. Without a clue, the search looks around the screen.</p><p>Google places come from the Google library already loaded by WME. In France, if the option is on, what you type and the position of the map (to within 1 km) go to the State “Recherche d’entreprises” API. Once a day, the script asks GreasyFork for the published version; at start-up, it reads the minimum version on GitHub.</p><p>Discuss topics come from the Waze forum, on the same site as WME, with your own access.</p>',
+            hSrcB: '<p>Streets, numbers, places and cities come from what WME has <b>loaded</b>: the area on screen and a little around it. Move or zoom out to search further. Waze places are also found by name anywhere, through the search service of WME itself (same site, your own access).</p><p>Any map object is also found by its <b>ID</b>, anywhere: segment, node, place, junction box, restricted area, map comment, camera or other hazard, update request (UR). The ID goes to the editor service of WME itself (same site, your own access), the one WME uses to read its objects. If that service does not know the ID, its <b>history</b> often gives a position, and the object is then looked for in the map around that point.</p><p>Google places come from the Google library already loaded by WME. In France, if the option is on, what you type and the position of the map (to within 1 km) go to the State “Recherche d’entreprises” API. Once a day, the script asks GreasyFork for the published version; at start-up, it reads the minimum version on GitHub.</p><p>Discuss topics come from the Waze forum, on the same site as WME, with your own access.</p>',
             hSafeB: 'The script never changes the map: it moves the view, selects and, when needed, turns on the layer of the chosen object; nothing more.',
             btnTip: 'Search everything',
             phInput: 'Streets, places, numbers, IDs, links, coordinates…',
@@ -273,6 +277,8 @@
             kJunction: 'Junction box',
             kMte: 'Major traffic event',
             locating: 'Locating it through its history…',
+            idAsking: 'Asking the editor service…',
+            idPartial: 'One kind of object did not answer: the list may be incomplete',
             located: v => 'Located near ' + v + ' — Enter to go there',
             notLocated: 'Its history gives no position: Enter searches around the screen',
             hEdT: 'Editors',
@@ -308,7 +314,7 @@
             urClosed: 'Closed',
             kRda: 'Restricted area',
             urComments: n => n === 1 ? '1 comment' : n + ' comments',
-            urTypes: { 6: 'Incorrect turn', 7: 'Incorrect address', 8: 'Incorrect route', 9: 'Missing roundabout', 10: 'General error', 11: 'Turn not allowed', 12: 'Incorrect junction', 13: 'Missing bridge or overpass', 14: 'Wrong driving direction', 15: 'Missing exit', 16: 'Missing road', 18: 'Missing place', 19: 'Blocked road', 21: 'Missing street name', 22: 'Incorrect street prefix or suffix', 23: 'Missing or wrong speed limit' },
+            urTypes: { 6: 'Wrong turn', 7: 'Wrong address', 8: 'Wrong route', 9: 'Missing roundabout', 10: 'General error', 11: 'Turn not allowed', 12: 'Wrong junction', 13: 'Missing bridge overpass', 14: 'Wrong driving direction', 15: 'Missing exit', 16: 'Missing road', 18: 'Missing place', 19: 'Blocked road', 21: 'Missing street name', 22: 'Wrong prefix or suffix', 23: 'Missing or invalid speed limit' },
             hzTypes: { SCHOOL_ZONE: 'School zone', SPEED_BUMP: 'Speed bump', CAMERA: 'Speed camera', TRAFFIC_LIGHT: 'Traffic light', RAILROAD_CROSSING: 'Railroad crossing', TOLL_BOOTH: 'Toll booth', TOPES: 'Topes', DANGEROUS_CURVE: 'Dangerous curve', DANGEROUS_INTERSECTION: 'Dangerous intersection', DANGEROUS_MERGE: 'Dangerous merge', SIGN: 'Sign', LANE_ENDING: 'Lane ending', RAISED_CROSSWALK: 'Raised crosswalk', HIGHWAY_CROSSWALK: 'Crosswalk on a highway', SHOULDER_ENDING: 'Shoulder ending', NARROW_BRIDGE: 'Narrow bridge' },
             mteCats: { SPORTING_EVENT: 'Sporting event', CONCERT: 'Concert', FESTIVAL: 'Festival', PARADE: 'Parade', CONFERENCE: 'Conference', 'CONSTRUCTION': 'Roadworks', 'CRISIS': 'Crisis', 'DEMONSTRATION': 'Demonstration', 'DRIVING_ADVISORY': 'Driving advisory', 'HOLIDAY/FESTIVAL': 'Holiday or festival', 'OTHER': 'Other', 'PARTNER_USER_COMMS': 'Partner communication', 'SUMMIT': 'Summit', 'UNPLANNED_DISRUPTION': 'Unplanned disruption' },
             clearRecents: 'Clear',
@@ -328,7 +334,7 @@
             hKeysT: 'Clavier',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Parcourir les résultats\u00a0; la carte montre celui où vous êtes.</td></tr><tr><td><kbd>Entrée</kbd></td><td>Y aller et le sélectionner.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Entrée</kbd></td><td>Copier son permalien.</td></tr><tr><td><kbd>Maj</kbd> <kbd>Entrée</kbd></td><td>L\'ouvrir dans un nouvel onglet.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Entrée</kbd></td><td>Ouvrir la fiche Google Maps d\'un lieu Waze rattaché à Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtre suivant (voies, lieux…).</td></tr><tr><td><kbd>Échap</kbd></td><td>Fermer.</td></tr></table>',
             hSrcT: 'D\'où viennent les résultats',
-            hSrcB: '<p>Voies, numéros, lieux et villes viennent de ce que WME a <b>chargé</b>\u00a0: la zone à l\'écran et un peu autour. Déplacez la carte ou dézoomez pour chercher plus loin. Les lieux Waze se trouvent aussi par leur nom partout, par le service de recherche de WME lui-même (même site, vos propres accès).</p><p>Waze ne donne pas un objet par ID à un script, mais il donne son <b>historique</b>, qui porte souvent une position\u00a0: un ID de segment, de nœud ou de lieu absent est ainsi localisé n\'importe où, puis trouvé exactement dans la carte autour de ce point. Sans indice, la recherche se fait autour de l\'écran.</p><p>Les lieux Google viennent de la bibliothèque Google déjà chargée par WME. En France, si l\'option est allumée, la saisie et la position de la carte (à 1\u00a0km près) vont à l\'API Recherche d\'entreprises de l\'État. Une fois par jour, le script demande à GreasyFork la version publiée\u00a0; au démarrage, il lit la version minimale sur GitHub.</p><p>Les sujets Discuss viennent du forum de Waze, sur le même site que WME, avec vos propres accès.</p>',
+            hSrcB: '<p>Voies, numéros, lieux et villes viennent de ce que WME a <b>chargé</b>\u00a0: la zone à l\'écran et un peu autour. Déplacez la carte ou dézoomez pour chercher plus loin. Les lieux Waze se trouvent aussi par leur nom partout, par le service de recherche de WME lui-même (même site, vos propres accès).</p><p>Tout objet de la carte se trouve aussi par son <b>ID</b>, n\'importe où\u00a0: segment, nœud, lieu, carrefour complexe, zone réglementée, commentaire de carte, radar ou autre zone, demande de mise à jour (UR). L\'ID part au service de l\'éditeur de WME lui-même (même site, vos propres accès), celui dont WME se sert pour lire ses objets. Si ce service ne connaît pas l\'ID, son <b>historique</b> donne souvent une position, et l\'objet est alors cherché dans la carte autour de ce point.</p><p>Les lieux Google viennent de la bibliothèque Google déjà chargée par WME. En France, si l\'option est allumée, la saisie et la position de la carte (à 1\u00a0km près) vont à l\'API Recherche d\'entreprises de l\'État. Une fois par jour, le script demande à GreasyFork la version publiée\u00a0; au démarrage, il lit la version minimale sur GitHub.</p><p>Les sujets Discuss viennent du forum de Waze, sur le même site que WME, avec vos propres accès.</p>',
             hSafeB: 'Le script ne modifie jamais la carte\u00a0: il déplace la vue, sélectionne et, au besoin, allume le calque de l\'objet choisi\u00a0; rien d\'autre.',
             btnTip: 'Tout chercher',
             phInput: 'Voies, lieux, numéros, ID, liens, coordonnées…',
@@ -461,6 +467,8 @@
             kJunction: 'Carrefour complexe',
             kMte: 'Évènement majeur',
             locating: 'Localisation par son historique…',
+            idAsking: 'Recherche auprès du service de l\'éditeur…',
+            idPartial: 'Une sorte d\'objet n\'a pas répondu\u00a0: la liste peut être incomplète',
             located: v => 'Localisé près de ' + v + ' — Entrée pour y aller',
             notLocated: 'Son historique ne donne aucune position\u00a0: Entrée cherche autour de l\'écran',
             hEdT: 'Éditeurs',
@@ -496,7 +504,7 @@
             urClosed: 'Fermée',
             kRda: 'Zone réglementée',
             urComments: n => n === 1 ? '1 commentaire' : n + ' commentaires',
-            urTypes: { 6: 'Virage incorrect', 7: 'Adresse incorrecte', 8: 'Itinéraire incorrect', 9: 'Rond-point manquant', 10: 'Erreur générale', 11: 'Virage interdit', 12: 'Intersection incorrecte', 13: 'Pont ou passage supérieur manquant', 14: 'Sens de circulation incorrect', 15: 'Sortie manquante', 16: 'Route manquante', 18: 'Lieu manquant', 19: 'Route bloquée', 21: 'Nom de rue manquant', 22: 'Préfixe ou suffixe de rue incorrect', 23: 'Limitation de vitesse manquante ou erronée' },
+            urTypes: { 6: 'Virage incorrect', 7: 'Adresse incorrecte', 8: 'Itinéraire incorrect', 9: 'Rond-point manquant', 10: 'Erreur générale', 11: 'Interdiction de tourner', 12: 'Carrefour incorrect', 13: 'Pont manquant', 14: 'Instruction de navigation incorrecte', 15: 'Sortie manquante', 16: 'Route manquante', 18: 'Lieu manquant', 19: 'Route bloquée', 21: 'Nom de rue manquant', 22: 'Préfixe ou suffixe incorrect', 23: 'Limite de vitesse absente ou invalide' },
             hzTypes: { SCHOOL_ZONE: 'Zone scolaire', SPEED_BUMP: 'Ralentisseur', CAMERA: 'Radar', TRAFFIC_LIGHT: 'Feu tricolore', RAILROAD_CROSSING: 'Passage à niveau', TOLL_BOOTH: 'Péage', TOPES: 'Topes', DANGEROUS_CURVE: 'Virage dangereux', DANGEROUS_INTERSECTION: 'Intersection dangereuse', DANGEROUS_MERGE: 'Insertion dangereuse', SIGN: 'Panneau', LANE_ENDING: 'Fin de voie', RAISED_CROSSWALK: 'Passage piéton surélevé', HIGHWAY_CROSSWALK: 'Passage piéton sur voie rapide', SHOULDER_ENDING: 'Fin de bande d\'arrêt d\'urgence', NARROW_BRIDGE: 'Pont étroit' },
             mteCats: { SPORTING_EVENT: 'Évènement sportif', CONCERT: 'Concert', FESTIVAL: 'Festival', PARADE: 'Défilé', CONFERENCE: 'Conférence', 'CONSTRUCTION': 'Travaux', 'CRISIS': 'Crise', 'DEMONSTRATION': 'Manifestation', 'DRIVING_ADVISORY': 'Conseil de conduite', 'HOLIDAY/FESTIVAL': 'Fête ou festival', 'OTHER': 'Autre', 'PARTNER_USER_COMMS': 'Communication partenaire', 'SUMMIT': 'Sommet', 'UNPLANNED_DISRUPTION': 'Perturbation imprévue' },
             clearRecents: 'Effacer',
@@ -516,7 +524,7 @@
             hKeysT: 'Tastatur',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Durch die Ergebnisse gehen; die Karte zeigt das aktuelle.</td></tr><tr><td><kbd>Enter</kbd></td><td>Hingehen und auswählen.</td></tr><tr><td><kbd>Strg</kbd> <kbd>Enter</kbd></td><td>Permalink kopieren.</td></tr><tr><td><kbd>Umschalt</kbd> <kbd>Enter</kbd></td><td>In neuem Tab öffnen.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Den Google-Maps-Eintrag eines mit Google verknüpften Waze-Orts öffnen.</td></tr><tr><td><kbd>Tab</kbd></td><td>Nächster Filter (Straßen, Orte…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen.</td></tr></table>',
             hSrcT: 'Woher die Ergebnisse kommen',
-            hSrcB: '<p>Straßen, Hausnummern, Orte und Städte stammen aus dem, was WME <b>geladen</b> hat: der Bereich auf dem Bildschirm und etwas darum herum. Verschieben oder herauszoomen, um weiter zu suchen. Waze-Orte werden zudem überall nach Namen gefunden, über den Suchdienst von WME selbst (gleiche Website, Ihr eigener Zugang).</p><p>Waze gibt einem Skript kein Objekt per ID, aber seinen <b>Verlauf</b>, der oft eine Position enthält: Eine fehlende Segment-, Knoten- oder Orts-ID wird so überall geortet und dann genau in der Karte um diesen Punkt gefunden. Ohne Hinweis wird rund um den Bildschirm gesucht.</p><p>Google-Orte kommen aus der Google-Bibliothek, die WME bereits lädt. In Frankreich gehen bei eingeschalteter Option die Eingabe und die Kartenposition (auf 1 km genau) an die staatliche API „Recherche d’entreprises“. Einmal täglich fragt das Skript GreasyFork nach der veröffentlichten Version; beim Start liest es die Mindestversion auf GitHub.</p><p>Discuss-Themen kommen aus dem Waze-Forum, auf derselben Website wie WME, mit Ihren eigenen Rechten.</p>',
+            hSrcB: '<p>Straßen, Hausnummern, Orte und Städte stammen aus dem, was WME <b>geladen</b> hat: der Bereich auf dem Bildschirm und etwas darum herum. Verschieben oder herauszoomen, um weiter zu suchen. Waze-Orte werden zudem überall nach Namen gefunden, über den Suchdienst von WME selbst (gleiche Website, Ihr eigener Zugang).</p><p>Jedes Kartenobjekt wird außerdem überall über seine <b>ID</b> gefunden: Segment, Knoten, Ort, Junction Box, beschränkte Zone, Kartenkommentar, Blitzer oder andere Zone, Update Request (UR). Die ID geht an den Editor-Dienst von WME selbst (gleiche Website, Ihr eigener Zugang), mit dem WME seine Objekte liest. Kennt dieser Dienst die ID nicht, liefert ihr <b>Verlauf</b> oft eine Position, und das Objekt wird dann in der Karte um diesen Punkt gesucht.</p><p>Google-Orte kommen aus der Google-Bibliothek, die WME bereits lädt. In Frankreich gehen bei eingeschalteter Option die Eingabe und die Kartenposition (auf 1 km genau) an die staatliche API „Recherche d’entreprises“. Einmal täglich fragt das Skript GreasyFork nach der veröffentlichten Version; beim Start liest es die Mindestversion auf GitHub.</p><p>Discuss-Themen kommen aus dem Waze-Forum, auf derselben Website wie WME, mit Ihren eigenen Rechten.</p>',
             hSafeB: 'Das Skript ändert die Karte nie: Es verschiebt die Ansicht, wählt aus und schaltet bei Bedarf die Ebene des gewählten Objekts ein; sonst nichts.',
             btnTip: 'Alles suchen',
             phInput: 'Straßen, Orte, Hausnummern, IDs, Links, Koordinaten…',
@@ -649,6 +657,8 @@
             kJunction: 'Junction Box',
             kMte: 'Großereignis',
             locating: 'Ortung über den Verlauf…',
+            idAsking: 'Abfrage beim Editor-Dienst…',
+            idPartial: 'Eine Objektart hat nicht geantwortet: Die Liste ist eventuell unvollständig',
             located: v => 'Geortet bei ' + v + ' — Enter, um hinzugehen',
             notLocated: 'Der Verlauf liefert keine Position: Enter sucht rund um den Bildschirm',
             hEdT: 'Editoren',
@@ -684,7 +694,7 @@
             urClosed: 'Geschlossen',
             kRda: 'Beschränkte Zone',
             urComments: n => n === 1 ? '1 Kommentar' : n + ' Kommentare',
-            urTypes: { 6: 'Falsches Abbiegen', 7: 'Falsche Adresse', 8: 'Falsche Route', 9: 'Fehlender Kreisverkehr', 10: 'Allgemeiner Fehler', 11: 'Abbiegen nicht erlaubt', 12: 'Falsche Kreuzung', 13: 'Fehlende Brücke oder Überführung', 14: 'Falsche Fahrtrichtung', 15: 'Fehlende Ausfahrt', 16: 'Fehlende Straße', 18: 'Fehlender Ort', 19: 'Gesperrte Straße', 21: 'Fehlender Straßenname', 22: 'Falsches Straßenpräfix oder -suffix', 23: 'Fehlendes oder falsches Tempolimit' },
+            urTypes: { 6: 'Falsche Abbiegung', 7: 'Falsche Adresse', 8: 'Falsche Route', 9: 'Fehlender Kreisverkehr', 10: 'Allgemeiner Kartenfehler', 11: 'Abbiegen nicht erlaubt', 12: 'Falsche Kreuzung', 13: 'Fehlende Brücke oder Überführung', 14: 'Falsche Anweisung', 15: 'Fehlende Ausfahrt', 16: 'Fehlende Straße', 18: 'Fehlender Ort', 19: 'Gesperrte Straße', 21: 'Fehlender Straßenname', 22: 'Falsches Präfix oder Suffix', 23: 'Fehlendes oder ungültiges Tempolimit' },
             hzTypes: { SCHOOL_ZONE: 'Schulzone', SPEED_BUMP: 'Bremsschwelle', CAMERA: 'Blitzer', TRAFFIC_LIGHT: 'Ampel', RAILROAD_CROSSING: 'Bahnübergang', TOLL_BOOTH: 'Mautstelle', TOPES: 'Topes', DANGEROUS_CURVE: 'Gefährliche Kurve', DANGEROUS_INTERSECTION: 'Gefährliche Kreuzung', DANGEROUS_MERGE: 'Gefährliche Einmündung', SIGN: 'Schild', LANE_ENDING: 'Fahrstreifen endet', RAISED_CROSSWALK: 'Erhöhter Fußgängerüberweg', HIGHWAY_CROSSWALK: 'Fußgängerüberweg auf Schnellstraße', SHOULDER_ENDING: 'Seitenstreifen endet', NARROW_BRIDGE: 'Schmale Brücke' },
             mteCats: { SPORTING_EVENT: 'Sportveranstaltung', CONCERT: 'Konzert', FESTIVAL: 'Festival', PARADE: 'Umzug', CONFERENCE: 'Konferenz', 'CONSTRUCTION': 'Bauarbeiten', 'CRISIS': 'Krise', 'DEMONSTRATION': 'Demonstration', 'DRIVING_ADVISORY': 'Fahrhinweis', 'HOLIDAY/FESTIVAL': 'Feiertag oder Festival', 'OTHER': 'Sonstiges', 'PARTNER_USER_COMMS': 'Partnerkommunikation', 'SUMMIT': 'Gipfel', 'UNPLANNED_DISRUPTION': 'Unvorhergesehene Störung' },
             clearRecents: 'Leeren',
@@ -704,7 +714,7 @@
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Recorrer los resultados; el mapa muestra el actual.</td></tr><tr><td><kbd>Intro</kbd></td><td>Ir allí y seleccionarlo.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Intro</kbd></td><td>Copiar su enlace permanente.</td></tr><tr><td><kbd>Mayús</kbd> <kbd>Intro</kbd></td><td>Abrirlo en una pestaña nueva.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Intro</kbd></td><td>Abrir la ficha de Google Maps de un lugar de Waze vinculado a Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro siguiente (calles, lugares…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Cerrar.</td></tr></table>',
             hSrcT: 'De dónde vienen los resultados',
-            hSrcB: '<p>Calles, números, lugares y ciudades vienen de lo que WME ha <b>cargado</b>: la zona en pantalla y un poco alrededor. Mueva el mapa o aleje el zoom para buscar más lejos. Los lugares de Waze también se encuentran por su nombre en cualquier parte, mediante el servicio de búsqueda del propio WME (mismo sitio, su propio acceso).</p><p>Waze no da a un script un objeto por ID, pero sí su <b>historial</b>, que a menudo lleva una posición: un ID de segmento, nodo o lugar ausente se localiza así en cualquier parte y luego se encuentra exactamente en el mapa alrededor de ese punto. Sin pista, se busca alrededor de la pantalla.</p><p>Los lugares de Google vienen de la biblioteca de Google que WME ya carga. En Francia, si la opción está activada, lo que escribe y la posición del mapa (con 1 km de precisión) van a la API estatal «Recherche d’entreprises». Una vez al día, el script pregunta a GreasyFork la versión publicada; al iniciarse, lee la versión mínima en GitHub.</p><p>Los temas de Discuss vienen del foro de Waze, en el mismo sitio que WME, con sus propios accesos.</p>',
+            hSrcB: '<p>Calles, números, lugares y ciudades vienen de lo que WME ha <b>cargado</b>: la zona en pantalla y un poco alrededor. Mueva el mapa o aleje el zoom para buscar más lejos. Los lugares de Waze también se encuentran por su nombre en cualquier parte, mediante el servicio de búsqueda del propio WME (mismo sitio, su propio acceso).</p><p>Cualquier objeto del mapa también se encuentra por su <b>ID</b>, en cualquier parte: segmento, nodo, lugar, cruce complejo, zona restringida, comentario de mapa, radar u otra zona, solicitud de actualización (UR). El ID va al servicio del editor del propio WME (mismo sitio, su propio acceso), el que WME usa para leer sus objetos. Si ese servicio no conoce el ID, su <b>historial</b> suele dar una posición, y el objeto se busca entonces en el mapa alrededor de ese punto.</p><p>Los lugares de Google vienen de la biblioteca de Google que WME ya carga. En Francia, si la opción está activada, lo que escribe y la posición del mapa (con 1 km de precisión) van a la API estatal «Recherche d’entreprises». Una vez al día, el script pregunta a GreasyFork la versión publicada; al iniciarse, lee la versión mínima en GitHub.</p><p>Los temas de Discuss vienen del foro de Waze, en el mismo sitio que WME, con sus propios accesos.</p>',
             hSafeB: 'El script nunca modifica el mapa: mueve la vista, selecciona y, si hace falta, activa la capa del objeto elegido; nada más.',
             btnTip: 'Buscarlo todo',
             phInput: 'Calles, lugares, números, ID, enlaces, coordenadas…',
@@ -837,6 +847,8 @@
             kJunction: 'Cruce complejo',
             kMte: 'Evento de tráfico',
             locating: 'Localizando por su historial…',
+            idAsking: 'Consultando el servicio del editor…',
+            idPartial: 'Un tipo de objeto no respondió: la lista puede estar incompleta',
             located: v => 'Localizado cerca de ' + v + ' — Intro para ir',
             notLocated: 'Su historial no da ninguna posición: Intro busca alrededor de la pantalla',
             hEdT: 'Editores',
@@ -872,7 +884,7 @@
             urClosed: 'Cerrada',
             kRda: 'Zona restringida',
             urComments: n => n === 1 ? '1 comentario' : n + ' comentarios',
-            urTypes: { 6: 'Giro incorrecto', 7: 'Dirección incorrecta', 8: 'Ruta incorrecta', 9: 'Rotonda ausente', 10: 'Error general', 11: 'Giro no permitido', 12: 'Intersección incorrecta', 13: 'Puente o paso elevado ausente', 14: 'Sentido de circulación incorrecto', 15: 'Salida ausente', 16: 'Carretera ausente', 18: 'Lugar ausente', 19: 'Carretera bloqueada', 21: 'Nombre de calle ausente', 22: 'Prefijo o sufijo de calle incorrecto', 23: 'Límite de velocidad ausente o incorrecto' },
+            urTypes: { 6: 'Giro incorrecto', 7: 'Dirección incorrecta', 8: 'Ruta incorrecta', 9: 'Falta rotonda', 10: 'Error general', 11: 'Giro no permitido', 12: 'Intersección incorrecta', 13: 'Falta paso superior', 14: 'Sentido de conducción incorrecto', 15: 'Falta salida', 16: 'Falta carretera', 18: 'Falta un lugar', 19: 'Vía bloqueada', 21: 'Falta nombre de calle', 22: 'Prefijo o sufijo incorrecto', 23: 'El límite de velocidad falta o es incorrecto' },
             hzTypes: { SCHOOL_ZONE: 'Zona escolar', SPEED_BUMP: 'Badén', CAMERA: 'Radar', TRAFFIC_LIGHT: 'Semáforo', RAILROAD_CROSSING: 'Paso a nivel', TOLL_BOOTH: 'Peaje', TOPES: 'Topes', DANGEROUS_CURVE: 'Curva peligrosa', DANGEROUS_INTERSECTION: 'Intersección peligrosa', DANGEROUS_MERGE: 'Incorporación peligrosa', SIGN: 'Señal', LANE_ENDING: 'Fin de carril', RAISED_CROSSWALK: 'Paso de peatones elevado', HIGHWAY_CROSSWALK: 'Paso de peatones en vía rápida', SHOULDER_ENDING: 'Fin de arcén', NARROW_BRIDGE: 'Puente estrecho' },
             mteCats: { SPORTING_EVENT: 'Evento deportivo', CONCERT: 'Concierto', FESTIVAL: 'Festival', PARADE: 'Desfile', CONFERENCE: 'Conferencia', 'CONSTRUCTION': 'Obras', 'CRISIS': 'Crisis', 'DEMONSTRATION': 'Manifestación', 'DRIVING_ADVISORY': 'Aviso de conducción', 'HOLIDAY/FESTIVAL': 'Fiesta o festival', 'OTHER': 'Otro', 'PARTNER_USER_COMMS': 'Comunicación de socio', 'SUMMIT': 'Cumbre', 'UNPLANNED_DISRUPTION': 'Interrupción imprevista' },
             clearRecents: 'Borrar',
@@ -892,7 +904,7 @@
             hKeysT: 'Tastiera',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Scorrere i risultati; la mappa mostra quello corrente.</td></tr><tr><td><kbd>Invio</kbd></td><td>Andarci e selezionarlo.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Invio</kbd></td><td>Copiare il permalink.</td></tr><tr><td><kbd>Maiusc</kbd> <kbd>Invio</kbd></td><td>Aprirlo in una nuova scheda.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Invio</kbd></td><td>Aprire la scheda Google Maps di un luogo Waze collegato a Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro successivo (strade, luoghi…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Chiudere.</td></tr></table>',
             hSrcT: 'Da dove vengono i risultati',
-            hSrcB: '<p>Strade, numeri, luoghi e città vengono da ciò che WME ha <b>caricato</b>: l\'area sullo schermo e un po\' intorno. Spostare la mappa o ridurre lo zoom per cercare più lontano. I luoghi Waze si trovano anche per nome ovunque, tramite il servizio di ricerca di WME stesso (stesso sito, con i propri accessi).</p><p>Waze non dà a uno script un oggetto per ID, ma dà la sua <b>cronologia</b>, che spesso contiene una posizione: un ID di segmento, nodo o luogo assente viene così localizzato ovunque, poi trovato esattamente nella mappa intorno a quel punto. Senza indizi, si cerca intorno allo schermo.</p><p>I luoghi Google vengono dalla libreria Google già caricata da WME. In Francia, se l\'opzione è attiva, il testo digitato e la posizione della mappa (a 1 km) vanno all\'API statale «Recherche d’entreprises». Una volta al giorno lo script chiede a GreasyFork la versione pubblicata; all\'avvio legge la versione minima su GitHub.</p><p>Gli argomenti Discuss vengono dal forum di Waze, sullo stesso sito di WME, con i propri accessi.</p>',
+            hSrcB: '<p>Strade, numeri, luoghi e città vengono da ciò che WME ha <b>caricato</b>: l\'area sullo schermo e un po\' intorno. Spostare la mappa o ridurre lo zoom per cercare più lontano. I luoghi Waze si trovano anche per nome ovunque, tramite il servizio di ricerca di WME stesso (stesso sito, con i propri accessi).</p><p>Ogni oggetto della mappa si trova anche tramite il suo <b>ID</b>, ovunque: segmento, nodo, luogo, incrocio complesso, zona limitata, commento mappa, autovelox o altra zona, richiesta di aggiornamento (UR). L\'ID va al servizio dell\'editor di WME stesso (stesso sito, con i propri accessi), quello che WME usa per leggere i suoi oggetti. Se il servizio non conosce l\'ID, la sua <b>cronologia</b> dà spesso una posizione, e l\'oggetto viene allora cercato nella mappa intorno a quel punto.</p><p>I luoghi Google vengono dalla libreria Google già caricata da WME. In Francia, se l\'opzione è attiva, il testo digitato e la posizione della mappa (a 1 km) vanno all\'API statale «Recherche d’entreprises». Una volta al giorno lo script chiede a GreasyFork la versione pubblicata; all\'avvio legge la versione minima su GitHub.</p><p>Gli argomenti Discuss vengono dal forum di Waze, sullo stesso sito di WME, con i propri accessi.</p>',
             hSafeB: 'Lo script non modifica mai la mappa: sposta la vista, seleziona e, se serve, accende il livello dell\'oggetto scelto; nient\'altro.',
             btnTip: 'Cerca tutto',
             phInput: 'Strade, luoghi, numeri, ID, link, coordinate…',
@@ -1025,6 +1037,8 @@
             kJunction: 'Incrocio complesso',
             kMte: 'Evento di traffico',
             locating: 'Localizzazione tramite la cronologia…',
+            idAsking: 'Richiesta al servizio dell\'editor…',
+            idPartial: 'Un tipo di oggetto non ha risposto: l\'elenco può essere incompleto',
             located: v => 'Localizzato vicino a ' + v + ' — Invio per andarci',
             notLocated: 'La cronologia non dà alcuna posizione: Invio cerca intorno allo schermo',
             hEdT: 'Editor',
@@ -1060,7 +1074,7 @@
             urClosed: 'Chiusa',
             kRda: 'Zona limitata',
             urComments: n => n === 1 ? '1 commento' : n + ' commenti',
-            urTypes: { 6: 'Svolta errata', 7: 'Indirizzo errato', 8: 'Percorso errato', 9: 'Rotonda mancante', 10: 'Errore generico', 11: 'Svolta non consentita', 12: 'Incrocio errato', 13: 'Ponte o cavalcavia mancante', 14: 'Senso di marcia errato', 15: 'Uscita mancante', 16: 'Strada mancante', 18: 'Luogo mancante', 19: 'Strada bloccata', 21: 'Nome della via mancante', 22: 'Prefisso o suffisso della via errato', 23: 'Limite di velocità mancante o errato' },
+            urTypes: { 6: 'Svolta errata', 7: 'Indirizzo errato', 8: 'Itinerario errato', 9: 'Rotonda mancante', 10: 'Errore generico', 11: 'Svolta non consentita', 12: 'Incrocio errato', 13: 'Ponte o sovrappasso mancante', 14: 'Indicazioni di guida errate', 15: 'Uscita mancante', 16: 'Strada mancante', 18: 'Luogo mancante', 19: 'Strada bloccata', 21: 'Nome strada mancante', 22: 'Prefisso o suffisso errato', 23: 'Limite di velocità non valido o mancante' },
             hzTypes: { SCHOOL_ZONE: 'Zona scolastica', SPEED_BUMP: 'Dosso', CAMERA: 'Autovelox', TRAFFIC_LIGHT: 'Semaforo', RAILROAD_CROSSING: 'Passaggio a livello', TOLL_BOOTH: 'Casello', TOPES: 'Topes', DANGEROUS_CURVE: 'Curva pericolosa', DANGEROUS_INTERSECTION: 'Incrocio pericoloso', DANGEROUS_MERGE: 'Immissione pericolosa', SIGN: 'Segnale', LANE_ENDING: 'Fine corsia', RAISED_CROSSWALK: 'Attraversamento pedonale rialzato', HIGHWAY_CROSSWALK: 'Attraversamento pedonale su strada veloce', SHOULDER_ENDING: 'Fine corsia d\'emergenza', NARROW_BRIDGE: 'Ponte stretto' },
             mteCats: { SPORTING_EVENT: 'Evento sportivo', CONCERT: 'Concerto', FESTIVAL: 'Festival', PARADE: 'Sfilata', CONFERENCE: 'Conferenza', 'CONSTRUCTION': 'Lavori', 'CRISIS': 'Crisi', 'DEMONSTRATION': 'Manifestazione', 'DRIVING_ADVISORY': 'Avviso di guida', 'HOLIDAY/FESTIVAL': 'Festività o festival', 'OTHER': 'Altro', 'PARTNER_USER_COMMS': 'Comunicazione partner', 'SUMMIT': 'Vertice', 'UNPLANNED_DISRUPTION': 'Interruzione imprevista' },
             clearRecents: 'Cancella',
@@ -1080,7 +1094,7 @@
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Percorrer os resultados; o mapa mostra o atual.</td></tr><tr><td><kbd>Enter</kbd></td><td>Ir até lá e selecionar.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copiar o permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Abrir em uma nova aba.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Abrir a ficha no Google Maps de um lugar do Waze vinculado ao Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Próximo filtro (ruas, lugares…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Fechar.</td></tr></table>',
             hSrcT: 'De onde vêm os resultados',
-            hSrcB: '<p>Ruas, números, lugares e cidades vêm do que o WME <b>carregou</b>: a área na tela e um pouco ao redor. Mova o mapa ou afaste o zoom para buscar mais longe. Os lugares do Waze também são encontrados pelo nome em qualquer lugar, pelo próprio serviço de busca do WME (mesmo site, seu próprio acesso).</p><p>O Waze não dá a um script um objeto por ID, mas dá o seu <b>histórico</b>, que muitas vezes traz uma posição: um ID de segmento, nó ou lugar ausente é assim localizado em qualquer lugar e depois encontrado exatamente no mapa ao redor desse ponto. Sem pista, a busca é feita ao redor da tela.</p><p>Os lugares do Google vêm da biblioteca do Google que o WME já carrega. Na França, se a opção estiver ativada, o que você digita e a posição do mapa (com precisão de 1 km) vão para a API estatal “Recherche d’entreprises”. Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao iniciar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
+            hSrcB: '<p>Ruas, números, lugares e cidades vêm do que o WME <b>carregou</b>: a área na tela e um pouco ao redor. Mova o mapa ou afaste o zoom para buscar mais longe. Os lugares do Waze também são encontrados pelo nome em qualquer lugar, pelo próprio serviço de busca do WME (mesmo site, seu próprio acesso).</p><p>Qualquer objeto do mapa também é encontrado pelo seu <b>ID</b>, em qualquer lugar: segmento, nó, lugar, cruzamento complexo, zona restrita, comentário de mapa, radar ou outra zona, solicitação de atualização (UR). O ID vai para o serviço do editor do próprio WME (mesmo site, seu próprio acesso), o que o WME usa para ler seus objetos. Se esse serviço não conhece o ID, o seu <b>histórico</b> muitas vezes dá uma posição, e o objeto é então buscado no mapa ao redor desse ponto.</p><p>Os lugares do Google vêm da biblioteca do Google que o WME já carrega. Na França, se a opção estiver ativada, o que você digita e a posição do mapa (com precisão de 1 km) vão para a API estatal “Recherche d’entreprises”. Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao iniciar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
             hSafeB: 'O script nunca altera o mapa: ele move a visão, seleciona e, se preciso, ativa a camada do objeto escolhido; nada mais.',
             btnTip: 'Buscar tudo',
             phInput: 'Ruas, lugares, números, IDs, links, coordenadas…',
@@ -1213,6 +1227,8 @@
             kJunction: 'Cruzamento complexo',
             kMte: 'Evento de trânsito',
             locating: 'Localizando pelo histórico…',
+            idAsking: 'Consultando o serviço do editor…',
+            idPartial: 'Um tipo de objeto não respondeu: a lista pode estar incompleta',
             located: v => 'Localizado perto de ' + v + ' — Enter para ir',
             notLocated: 'O histórico não dá nenhuma posição: Enter busca ao redor da tela',
             hEdT: 'Editores',
@@ -1248,7 +1264,7 @@
             urClosed: 'Fechada',
             kRda: 'Zona restrita',
             urComments: n => n === 1 ? '1 comentário' : n + ' comentários',
-            urTypes: { 6: 'Conversão incorreta', 7: 'Endereço incorreto', 8: 'Rota incorreta', 9: 'Rotatória ausente', 10: 'Erro geral', 11: 'Conversão proibida', 12: 'Cruzamento incorreto', 13: 'Ponte ou viaduto ausente', 14: 'Sentido de circulação incorreto', 15: 'Saída ausente', 16: 'Via ausente', 18: 'Local ausente', 19: 'Via bloqueada', 21: 'Nome de rua ausente', 22: 'Prefixo ou sufixo de rua incorreto', 23: 'Limite de velocidade ausente ou incorreto' },
+            urTypes: { 6: 'Conversão incorreta', 7: 'Endereço errado', 8: 'Rota errada', 9: 'Rotatória inexistente', 10: 'Erro geral', 11: 'Conversão proibida', 12: 'Cruzamento errado', 13: 'Viaduto/Ponte inexistente', 14: 'Instruções incorretas', 15: 'Saída inexistente', 16: 'Via inexistente', 18: 'Local faltando', 19: 'Via bloqueada', 21: 'Rua sem nome', 22: 'Prefixo ou sufixo incorreto', 23: 'Limite de velocidade inválido ou ausente' },
             hzTypes: { SCHOOL_ZONE: 'Zona escolar', SPEED_BUMP: 'Lombada', CAMERA: 'Radar', TRAFFIC_LIGHT: 'Semáforo', RAILROAD_CROSSING: 'Passagem de nível', TOLL_BOOTH: 'Pedágio', TOPES: 'Topes', DANGEROUS_CURVE: 'Curva perigosa', DANGEROUS_INTERSECTION: 'Cruzamento perigoso', DANGEROUS_MERGE: 'Convergência perigosa', SIGN: 'Placa', LANE_ENDING: 'Fim de faixa', RAISED_CROSSWALK: 'Faixa de pedestres elevada', HIGHWAY_CROSSWALK: 'Faixa de pedestres em via expressa', SHOULDER_ENDING: 'Fim do acostamento', NARROW_BRIDGE: 'Ponte estreita' },
             mteCats: { SPORTING_EVENT: 'Evento esportivo', CONCERT: 'Show', FESTIVAL: 'Festival', PARADE: 'Desfile', CONFERENCE: 'Conferência', 'CONSTRUCTION': 'Obras', 'CRISIS': 'Crise', 'DEMONSTRATION': 'Manifestação', 'DRIVING_ADVISORY': 'Aviso de direção', 'HOLIDAY/FESTIVAL': 'Feriado ou festival', 'OTHER': 'Outro', 'PARTNER_USER_COMMS': 'Comunicação de parceiro', 'SUMMIT': 'Cúpula', 'UNPLANNED_DISRUPTION': 'Interrupção imprevista' },
             clearRecents: 'Limpar',
@@ -1268,7 +1284,7 @@
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Percorrer os resultados; o mapa mostra o atual.</td></tr><tr><td><kbd>Enter</kbd></td><td>Ir até lá e selecionar.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copiar o permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Abrir num novo separador.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Abrir a ficha no Google Maps de um local do Waze associado ao Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro seguinte (ruas, locais…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Fechar.</td></tr></table>',
             hSrcT: 'De onde vêm os resultados',
-            hSrcB: '<p>Ruas, números, locais e cidades vêm do que o WME <b>carregou</b>: a área no ecrã e um pouco à volta. Mova o mapa ou afaste o zoom para pesquisar mais longe. Os locais do Waze também são encontrados pelo nome em qualquer lado, através do próprio serviço de pesquisa do WME (mesmo site, o seu próprio acesso).</p><p>O Waze não dá a um script um objeto por ID, mas dá o seu <b>histórico</b>, que muitas vezes traz uma posição: um ID de segmento, nó ou local ausente é assim localizado em qualquer sítio e depois encontrado exatamente no mapa à volta desse ponto. Sem pista, a pesquisa é feita à volta do ecrã.</p><p>Os locais Google vêm da biblioteca Google que o WME já carrega. Em França, se a opção estiver ativa, o que escreve e a posição do mapa (com precisão de 1 km) vão para a API estatal «Recherche d’entreprises». Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao arrancar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
+            hSrcB: '<p>Ruas, números, locais e cidades vêm do que o WME <b>carregou</b>: a área no ecrã e um pouco à volta. Mova o mapa ou afaste o zoom para pesquisar mais longe. Os locais do Waze também são encontrados pelo nome em qualquer lado, através do próprio serviço de pesquisa do WME (mesmo site, o seu próprio acesso).</p><p>Qualquer objeto do mapa também é encontrado pelo seu <b>ID</b>, em qualquer sítio: segmento, nó, local, cruzamento complexo, zona restrita, comentário de mapa, radar ou outra zona, pedido de atualização (UR). O ID vai para o serviço do editor do próprio WME (mesmo site, o seu próprio acesso), o que o WME usa para ler os seus objetos. Se esse serviço não conhece o ID, o seu <b>histórico</b> dá muitas vezes uma posição, e o objeto é então procurado no mapa à volta desse ponto.</p><p>Os locais Google vêm da biblioteca Google que o WME já carrega. Em França, se a opção estiver ativa, o que escreve e a posição do mapa (com precisão de 1 km) vão para a API estatal «Recherche d’entreprises». Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao arrancar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
             hSafeB: 'O script nunca altera o mapa: move a vista, seleciona e, se necessário, ativa a camada do objeto escolhido; nada mais.',
             btnTip: 'Pesquisar tudo',
             phInput: 'Ruas, locais, números, IDs, ligações, coordenadas…',
@@ -1401,6 +1417,8 @@
             kJunction: 'Cruzamento complexo',
             kMte: 'Evento de trânsito',
             locating: 'A localizar pelo histórico…',
+            idAsking: 'A consultar o serviço do editor…',
+            idPartial: 'Um tipo de objeto não respondeu: a lista pode estar incompleta',
             located: v => 'Localizado perto de ' + v + ' — Enter para ir',
             notLocated: 'O histórico não dá nenhuma posição: Enter pesquisa à volta do ecrã',
             hEdT: 'Editores',
@@ -1436,7 +1454,7 @@
             urClosed: 'Fechado',
             kRda: 'Zona restrita',
             urComments: n => n === 1 ? '1 comentário' : n + ' comentários',
-            urTypes: { 6: 'Viragem incorreta', 7: 'Morada incorreta', 8: 'Percurso incorreto', 9: 'Rotunda em falta', 10: 'Erro geral', 11: 'Viragem proibida', 12: 'Cruzamento incorreto', 13: 'Ponte ou viaduto em falta', 14: 'Sentido de circulação incorreto', 15: 'Saída em falta', 16: 'Estrada em falta', 18: 'Local em falta', 19: 'Estrada bloqueada', 21: 'Nome de rua em falta', 22: 'Prefixo ou sufixo de rua incorreto', 23: 'Limite de velocidade em falta ou incorreto' },
+            urTypes: { 6: 'Indicação incorreta', 7: 'Endereço incorreto', 8: 'Rota incorreta', 9: 'Rotunda em falta', 10: 'Erro genérico', 11: 'Indicação proibida', 12: 'Erro no cruzamento', 13: 'Viaduto em falta', 14: 'Trajeto incorreto', 15: 'Saída em falta', 16: 'Estrada em falta', 18: 'Local em falta', 19: 'Estrada cortada', 21: 'Nome da rua em falta', 22: 'Prefixo ou sufixo incorreto', 23: 'Limite de velocidade' },
             hzTypes: { SCHOOL_ZONE: 'Zona escolar', SPEED_BUMP: 'Lomba', CAMERA: 'Radar', TRAFFIC_LIGHT: 'Semáforo', RAILROAD_CROSSING: 'Passagem de nível', TOLL_BOOTH: 'Portagem', TOPES: 'Topes', DANGEROUS_CURVE: 'Curva perigosa', DANGEROUS_INTERSECTION: 'Cruzamento perigoso', DANGEROUS_MERGE: 'Convergência perigosa', SIGN: 'Sinal', LANE_ENDING: 'Fim de via', RAISED_CROSSWALK: 'Passadeira elevada', HIGHWAY_CROSSWALK: 'Passadeira em via rápida', SHOULDER_ENDING: 'Fim da berma', NARROW_BRIDGE: 'Ponte estreita' },
             mteCats: { SPORTING_EVENT: 'Evento desportivo', CONCERT: 'Concerto', FESTIVAL: 'Festival', PARADE: 'Desfile', CONFERENCE: 'Conferência', 'CONSTRUCTION': 'Obras', 'CRISIS': 'Crise', 'DEMONSTRATION': 'Manifestação', 'DRIVING_ADVISORY': 'Aviso de condução', 'HOLIDAY/FESTIVAL': 'Feriado ou festival', 'OTHER': 'Outro', 'PARTNER_USER_COMMS': 'Comunicação de parceiro', 'SUMMIT': 'Cimeira', 'UNPLANNED_DISRUPTION': 'Perturbação imprevista' },
             clearRecents: 'Limpar',
@@ -1456,7 +1474,7 @@
             hKeysT: 'מקלדת',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>מעבר בין התוצאות; המפה מראה את הנוכחית.</td></tr><tr><td><kbd>Enter</kbd></td><td>מעבר אליה ובחירתה.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>העתקת הקישור הקבוע.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>פתיחה בכרטיסייה חדשה.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>פתיחת המקום ב-Google Maps של מקום Waze המקושר ל-Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>המסנן הבא (רחובות, מקומות…).</td></tr><tr><td><kbd>Esc</kbd></td><td>סגירה.</td></tr></table>',
             hSrcT: 'מאיפה מגיעות התוצאות',
-            hSrcB: '<p>רחובות, מספרים, מקומות וערים מגיעים ממה ש-WME <b>טען</b>: האזור שעל המסך ומעט סביבו. הזיזו את המפה או הקטינו את הזום כדי לחפש רחוק יותר. מקומות של Waze נמצאים גם לפי שמם בכל מקום, דרך שירות החיפוש של WME עצמו (אותו אתר, הגישה שלכם).</p><p>Waze אינו נותן לסקריפט אובייקט לפי מזהה, אבל נותן את <b>ההיסטוריה</b> שלו, שלעתים קרובות כוללת מיקום: מזהה חסר של מקטע, צומת או מקום מאותר כך בכל מקום, ואז נמצא במדויק במפה סביב הנקודה. ללא רמז, החיפוש נעשה סביב המסך.</p><p>מקומות Google מגיעים מספריית Google ש-WME כבר טוען. בצרפת, אם האפשרות מופעלת, הטקסט שמוקלד ומיקום המפה (בדיוק של 1 ק"מ) נשלחים ל-API הממשלתי Recherche d’entreprises. פעם ביום הסקריפט בודק ב-GreasyFork את הגרסה שפורסמה; בעת ההפעלה הוא קורא ב-GitHub את הגרסה המינימלית.</p><p>נושאי Discuss מגיעים מהפורום של Waze, באותו אתר כמו WME, עם ההרשאות שלכם.</p>',
+            hSrcB: '<p>רחובות, מספרים, מקומות וערים מגיעים ממה ש-WME <b>טען</b>: האזור שעל המסך ומעט סביבו. הזיזו את המפה או הקטינו את הזום כדי לחפש רחוק יותר. מקומות של Waze נמצאים גם לפי שמם בכל מקום, דרך שירות החיפוש של WME עצמו (אותו אתר, הגישה שלכם).</p><p>כל אובייקט במפה נמצא גם לפי <b>המזהה</b> שלו, בכל מקום: מקטע, צומת, מקום, צומת מורכב, אזור מוגבל, הערת מפה, מצלמה או אזור אחר, בקשת עדכון (UR). המזהה נשלח לשירות העורך של WME עצמו (אותו אתר, הגישה שלכם), השירות ש-WME קורא דרכו את האובייקטים שלו. אם השירות אינו מכיר את המזהה, <b>ההיסטוריה</b> שלו נותנת לעתים קרובות מיקום, והאובייקט מחופש אז במפה סביב הנקודה.</p><p>מקומות Google מגיעים מספריית Google ש-WME כבר טוען. בצרפת, אם האפשרות מופעלת, הטקסט שמוקלד ומיקום המפה (בדיוק של 1 ק"מ) נשלחים ל-API הממשלתי Recherche d’entreprises. פעם ביום הסקריפט בודק ב-GreasyFork את הגרסה שפורסמה; בעת ההפעלה הוא קורא ב-GitHub את הגרסה המינימלית.</p><p>נושאי Discuss מגיעים מהפורום של Waze, באותו אתר כמו WME, עם ההרשאות שלכם.</p>',
             hSafeB: 'הסקריפט לעולם אינו משנה את המפה: הוא מזיז את התצוגה, בוחר, ובמידת הצורך מפעיל את השכבה של האובייקט שנבחר; לא יותר.',
             btnTip: 'חיפוש של הכול',
             phInput: 'רחובות, מקומות, מספרים, מזהים, קישורים, קואורדינטות…',
@@ -1589,6 +1607,8 @@
             kJunction: 'צומת מורכב',
             kMte: 'אירוע תנועה',
             locating: 'מאתר לפי ההיסטוריה…',
+            idAsking: 'פונה לשירות העורך…',
+            idPartial: 'סוג אובייקט אחד לא ענה: ייתכן שהרשימה חלקית',
             located: v => 'אותר ליד ' + v + ' — Enter כדי לעבור לשם',
             notLocated: 'ההיסטוריה אינה נותנת מיקום: Enter מחפש סביב המסך',
             hEdT: 'עורכים',
@@ -1624,7 +1644,7 @@
             urClosed: 'סגורה',
             kRda: 'אזור מוגבל',
             urComments: n => n === 1 ? 'תגובה אחת' : n + ' תגובות',
-            urTypes: { 6: 'פנייה שגויה', 7: 'כתובת שגויה', 8: 'מסלול שגוי', 9: 'כיכר חסרה', 10: 'שגיאה כללית', 11: 'פנייה אסורה', 12: 'צומת שגוי', 13: 'גשר או מעבר עילי חסר', 14: 'כיוון נסיעה שגוי', 15: 'יציאה חסרה', 16: 'כביש חסר', 18: 'מקום חסר', 19: 'כביש חסום', 21: 'שם רחוב חסר', 22: 'קידומת או סיומת רחוב שגויה', 23: 'מגבלת מהירות חסרה או שגויה' },
+            urTypes: { 6: 'פניה שגויה', 7: 'כתובת שגויה', 8: 'מסלול שגוי', 9: 'כיכר חסרה', 10: 'שגיאה כללית', 11: 'פניה אסורה', 12: 'צומת שגוי', 13: 'גשר חסר', 14: 'כיוון נסיעה שגוי', 15: 'חסרה יציאה', 16: 'כביש חסר', 18: 'מקום חסר', 19: 'דרך חסומה', 21: 'חסר שם כביש', 22: 'סיומת או קידומת של שם הכביש שגויה', 23: 'מהירות שגויה או חסרה' },
             hzTypes: { SCHOOL_ZONE: 'אזור בית ספר', SPEED_BUMP: 'פס האטה', CAMERA: 'מצלמת מהירות', TRAFFIC_LIGHT: 'רמזור', RAILROAD_CROSSING: 'מפגש מסילת ברזל', TOLL_BOOTH: 'תא אגרה', TOPES: 'Topes', DANGEROUS_CURVE: 'עיקול מסוכן', DANGEROUS_INTERSECTION: 'צומת מסוכן', DANGEROUS_MERGE: 'השתלבות מסוכנת', SIGN: 'תמרור', LANE_ENDING: 'סיום נתיב', RAISED_CROSSWALK: 'מעבר חציה מוגבה', HIGHWAY_CROSSWALK: 'מעבר חציה בכביש מהיר', SHOULDER_ENDING: 'סיום שוליים', NARROW_BRIDGE: 'גשר צר' },
             mteCats: { SPORTING_EVENT: 'אירוע ספורט', CONCERT: 'הופעה', FESTIVAL: 'פסטיבל', PARADE: 'מצעד', CONFERENCE: 'כנס', 'CONSTRUCTION': 'עבודות', 'CRISIS': 'משבר', 'DEMONSTRATION': 'הפגנה', 'DRIVING_ADVISORY': 'הנחיית נהיגה', 'HOLIDAY/FESTIVAL': 'חג או פסטיבל', 'OTHER': 'אחר', 'PARTNER_USER_COMMS': 'תקשורת שותפים', 'SUMMIT': 'פסגה', 'UNPLANNED_DISRUPTION': 'שיבוש בלתי צפוי' },
             clearRecents: 'ניקוי',
@@ -2061,6 +2081,8 @@
         }
         if (objectType === 'mapComment') return ['item_map_comments'];
         if (objectType === 'restrictedDrivingArea') return ['group_restricted_driving_areas'];
+        // Calque des UR éteint : WME n'en charge aucune (mesuré le 18/11/2026 : 2 ⇒ 0) et l'ouverture attendait 18 s.
+        if (objectType === 'mapUpdateRequest') return ['group_issues_tracker'];
         return [];
     }
     // La cible d'un objet : avec la liste des cases à cocher s'il n'est connu que par le service.
@@ -2315,7 +2337,36 @@
         restrictedDrivingArea: id => sdk.DataModel.RestrictedDrivingAreas.getById({ restrictedDrivingAreaId: +id }),
         // « bigJunctionId » : mesuré le 30/10/2026 (audit n° 14 : les carrefours complexes n'étaient jamais sélectionnés).
         bigJunction: id => sdk.DataModel.BigJunctions.getById({ bigJunctionId: +id }),
+        // « mapUpdateRequestId » : mesuré le 18/11/2026 (« updateRequestId » ⇒ « mapUpdateRequestId must be defined »).
+        mapUpdateRequest: id => sdk.DataModel.MapUpdateRequests.getById({ mapUpdateRequestId: +id }),
     };
+    // Une UR ne se sélectionne pas par `setSelection` (« mapUpdateRequest » refusé, mesuré le 18/11/2026) :
+    // elle s'ouvre par `IssueTracker.showPanel({ type, issueTrackerId })` du SDK — panneau de l'UR et sa
+    // discussion, vérifié sur l'UR 27623415. ⚠️ `issueTrackerId` n'est PAS l'ID de l'UR mais son « mapIssueId »
+    // (268961631 pour 27623415 ; avec l'ID, « not found in data model ») : `Features` ne le donne pas, le
+    // service gRPC si (champ 20 { 1: mapIssueId } de getMapUpdateRequest). Aucun `W` (retiré le 24/11/2026).
+    const issuesUr = new Map();   // ID d'UR → mapIssueId
+    const issueDe = champs => { const c = champs.find(x => x[0] === 20 && x[1] instanceof Uint8Array); if (!c) return null; try { return nombreDe(pbLire(c[1]), 1); } catch (e) { return null; } };
+    // Un échec du service n'est pas redemandé dans les 30 s : `allerA` essaie la sélection deux fois de suite,
+    // ce qui faisait jusqu'à 16 s d'attente quand le service est en panne (audit 0.08 n° 7).
+    const echecsIssue = new Map();   // ID d'UR → heure du dernier échec
+    async function ouvrirUr(id) {
+        const j = genAller;
+        let mi = issuesUr.get(+id);
+        if (mi == null) {
+            if (Date.now() - (echecsIssue.get(+id) || 0) < 30000) return false;
+            let m = null;
+            try { m = await grpcObjet('getMapUpdateRequest', [0x08, ...pbVarint(+id)]); }
+            catch (e) { echecsIssue.set(+id, Date.now()); throw e; }
+            mi = m ? issueDe(pbLire(m)) : null;
+            if (mi == null) { echecsIssue.set(+id, Date.now()); logUneFois('ur-issue', 'ouverture d\'UR : mapIssueId introuvable'); return false; }
+            issuesUr.set(+id, mi);
+        }
+        // Un autre choix pendant l'appel au service : on n'ouvre pas le panneau de l'UR abandonnée (audit 0.08 n° 6).
+        if (j !== genAller) return false;
+        await sdk.IssueTracker.showPanel({ type: 'mapUpdateRequest', issueTrackerId: mi });
+        return true;
+    }
     async function presents(sel) {
         const lire = LECTEURS[sel.objectType];
         if (!lire) { logUneFois('lecteur-' + sel.objectType, 'type d\'objet sans lecteur : ' + sel.objectType); return null; }
@@ -2329,6 +2380,9 @@
 
     async function poserSelection(sel, ids) {
         const num = sel.objectType !== 'venue' && sel.objectType !== 'mapComment';
+        if (sel.objectType === 'mapUpdateRequest') {
+            try { return await ouvrirUr(ids[0]); } catch (e) { log('ouverture d\'UR : ' + e.message); return false; }
+        }
         try { await sdk.Editing.setSelection({ selection: { objectType: sel.objectType, ids: ids.map(x => num ? +x : String(x)) } }); return true; }
         catch (e) { log('sélection : ' + e.message); return false; }
     }
@@ -2536,6 +2590,31 @@
         if (!idsNum && !idLieu) return out;
         const trouves = await objetsParId(idsNum, idLieu);
         out.push(...trouves);
+        // Un seul ID : tous les objets qui le portent, où qu'ils soient, demandés au service de l'éditeur
+        // (UR comprises — demande de l'auteur, 18/11/2026). Ceux déjà chargés gardent leur ligne locale.
+        const unId = idLieu || (idsNum.length === 1 ? String(idsNum[0]) : null);
+        if (unId) {
+            const lignes = identifications.get(unId);
+            if (lignes) {
+                const deja = new Set(trouves.map(l => l.cible && l.cible.sel ? l.cible.sel.objectType + ':' + l.cible.sel.ids[0] : ''));
+                const autres = lignes.filter(l => !deja.has(l.cleObj))
+                    .map(l => Object.assign({}, l, { dist: l.ptAff ? metres(centre, l.ptAff) : undefined }));
+                out.push(...autres);
+                // Une sorte d'objet n'a pas répondu : la liste peut être incomplète, et on le dit (audit 0.08 n° 8).
+                if (lignes.partiel) sources.notes.push(t('idPartial'));
+                if (trouves.length || autres.length) return out;
+                // Le service ne connaît rien sous cet ID : la recherche par l'historique prend le relais.
+            } else if (!erreursIdent.has(unId)) {
+                // Départ après 400 ms sans frappe, comme la localisation : pas une requête par chiffre tapé.
+                if (!identificationsEnCours.has(unId)) {
+                    clearTimeout(minuterieIdent);
+                    minuterieIdent = setTimeout(() => { if (ouverte && champ.value.trim() === q.trim()) lancerIdentification(unId, champ.value.trim()); }, 400);
+                }
+                if (!trouves.length) out.push({ g: 'direct', k: 'id', label: t('widen', unId), sub: t('idAsking'), score: 100, elargir: { idsNum, idLieu } });
+                return out;
+            }
+            // Service en panne pour cet ID : la recherche par l'historique, comme avant la 0.08.00.
+        }
         if (!trouves.length) {
             // Absent de la zone chargée : on demande sa position à son historique, en arrière-plan
             // (3 à 18 requêtes de 3 Ko selon les essais : segment, nœud, zone, voisins) ; la ligne se
@@ -3014,7 +3093,9 @@
             const com = coms.find(x => jetons.every(j => norm(x).includes(j))) || coms[coms.length - 1] || '';
             out.push({ g: 'ur', k: 'ur', label: type + (u.description ? ' — ' + u.description : ''), idTxt: String(u.id),
                 sub: [u.open ? t('urOpen') : t('urClosed'), u.driveDate ? dateTxt(u.driveDate) : '', coms.length ? t('urComments', coms.length) : ''].filter(Boolean).join(' · '),
-                extrait: com, score: s + (u.open ? 0.5 : 0), geo: [u.geometry], cible: { lon: pt[0], lat: pt[1], zoom: 18 } });
+                extrait: com, score: s + (u.open ? 0.5 : 0), geo: [u.geometry],
+                // Seule une UR OUVERTE s'ouvre : WME ne charge pas les fermées (attente vaine de 18 s, mesurée le 18/11/2026).
+                cible: u.open ? { lon: pt[0], lat: pt[1], zoom: 18, sel: { objectType: 'mapUpdateRequest', ids: [u.id] }, calques: calquesPour('mapUpdateRequest', {}) } : { lon: pt[0], lat: pt[1], zoom: 18 } });
         }
         if (U && U.plafonne) out.note = t('urCapped', UR_PLAFOND);
         if (U && U.comErr) out.note = [out.note, t('urNoComments')].filter(Boolean).join(' · ');
@@ -3879,6 +3960,8 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         invaliderIndex();
         numerosCache.clear();
         lieuxWazeCache.clear();
+        identifications.clear();
+        erreursIdent.clear();
         if (memo.ur && memo.ur.comErr) memo.ur = null;   // commentaires d'UR en échec : relus
         // Fermetures et UR lues d'avance, mais APRÈS l'ouverture (≈ 6 Mo à Paris) : la fenêtre et la première
         // frappe ne les attendent pas (décision de l'auteur, 01/11/2026). Rien pour un lien, des coordonnées ou
@@ -3970,7 +4053,10 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         } catch (e) { log('recherche : ' + e.message); }
         if (f === 'editor') await majCandidats();
         if (gen !== genRecherche) return;
-        const reseau = !!q && !res.some(r => r.g === 'direct' && r.k !== 'id');
+        // Les lignes trouvées par le SERVICE de l'éditeur (où que soit l'objet) ne coupent pas les autres sources :
+        // un SIREN à 9 chiffres peut être aussi un ID de segment, et les fermetures se cherchent par l'ID de leur
+        // segment (audit 0.08 n° 1). Seul un objet désigné SANS ambiguïté (lien, coordonnées, objet chargé) arrête.
+        const reseau = !!q && !res.some(r => r.g === 'direct' && r.k !== 'id' && !r.serveur);
         sources.attente = reseau;
         afficher(res, centre, vue, q, garder);
         majEtat();
@@ -3989,7 +4075,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         const extras = [];
         const ajouter = l => {
             if (gen !== genRecherche || !l || !l.length) return;
-            extras.push(...l);
+            // Une UR déjà rendue par le service n'est pas répétée par la lecture des UR alentour.
+            const parServeur = new Set(res.filter(r => r.serveur).map(r => r.cleObj));
+            extras.push(...l.filter(x => !(x.g === 'ur' && parServeur.has('mapUpdateRequest:' + x.idTxt))));
             afficher(res.concat(extras), centre, vue, q, true);
         };
         // Chaque source n'est suivie que si elle a quelque chose à chercher pour ce filtre et cette saisie.
@@ -4635,6 +4723,188 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         const restants = a.length + rates;
         etatTexte(limite ? t('histStopped', restants) : rates ? t('histPartial', rates) : '', !!(limite || rates));
         relancer();
+    }
+
+    // =====================================================================
+    //  N'importe quel objet par son ID — le service gRPC de l'éditeur
+    // =====================================================================
+
+    // WME lit lui-même ses objets par ID auprès du service gRPC-web de l'éditeur, celui de
+    // `searchLocations` (même site, session de l'éditeur, aucun tiers). Mesuré le 18/11/2026 (WME,
+    // carte à Montpellier) :
+    //  · `batchGetMapFeatures` { 1: ID (texte), 2: sorte } rend l'objet, géométrie comprise, OÙ QU'IL
+    //    SOIT : segment 123456789 en Angleterre, ZFE de Montpellier, note de carte, ralentisseur… ;
+    //  · `getMapUpdateRequest` { 1: ID } rend une UR (position, type, description, discussion) :
+    //    UR 27623415 de Villepinte trouvée en 70 ms, chargée par WME 0,4 s après le saut ;
+    //  · les zones se demandent PAR SORTE : un ralentisseur répond comme SEGMENT_HAZARD, un radar
+    //    comme CAMERA, une zone scolaire comme SCHOOL_ZONE (les autres sortes : « 406 not a camera ») ;
+    //  · un ID absent : statut 13 (« Failed to run Map operation »), 3 (406, mauvaise sorte),
+    //    5 (UR « not found »), ou statut 0 sans objet ; 12 appels en parallèle : 193 ms
+    //    (essai : 11 sortes + l'UR ; le script en lance 11, la sorte « lieu » ne partant que pour un ID à points).
+    // Un même nombre peut désigner plusieurs objets (une UR et une note, un segment et un nœud) :
+    // chaque objet trouvé fait sa ligne. Les MP (ID « 2/… »), fermetures et MTE ne s'y lisent pas.
+    // Le n° de sorte est celui de l'énumération `MapFeature` de WME ; `type` = code de zone (TYPES_ZONE).
+    const SORTES_ID = [
+        { f: 1, ot: 'segment', k: 'segment', nom: 'kSeg', zoom: 17 },
+        { f: 2, ot: 'node', k: 'node', nom: 'kNode', zoom: 19 },
+        { f: 6, ot: 'bigJunction', k: 'bigJunction', nom: 'kJunction', zoom: 18 },
+        { f: 10, ot: 'restrictedDrivingArea', k: 'rda', nom: 'kRda', zoom: 15, texte: 2 },
+        { f: 14, ot: 'mapComment', k: 'comment', nom: 'kComment', zoom: 18, texte: 3 },
+        { f: 15, ot: 'permanentHazard', k: 'hazard', nom: 'kHazard', zoom: 18, typeChamp: 2 },
+        { f: 11, ot: 'permanentHazard', k: 'hazard', nom: 'kHazard', zoom: 18, zone: 'CAMERA' },
+        { f: 13, ot: 'permanentHazard', k: 'hazard', nom: 'kHazard', zoom: 18, zone: 'SCHOOL_ZONE' },
+        { f: 12, ot: 'permanentHazard', k: 'hazard', nom: 'kHazard', zoom: 18, zone: 'TRAFFIC_LIGHT' },
+        { f: 16, ot: 'permanentHazard', k: 'hazard', nom: 'kHazard', zoom: 18, zone: 'SIGN' },
+    ];
+    const SORTE_LIEU = { f: 4, ot: 'venue', k: 'venue', nom: 'kVenue', zoom: 18, texte: 3 };
+    const SORTE_UR = { ot: 'mapUpdateRequest', k: 'ur', nom: 'kUR', zoom: 17, texte: 7, urType: 4 };
+    // Énumération `MapUpdateRequest.Type` du service (code de WME, 18/11/2026) ⇒ type de `Features` :
+    // INCORRECT_TURN 1 … MISSING_ROAD_UPDATE_REQUEST 11 valent 6 … 16 ; BLOCKED_ROAD 12 vaut 19.
+    const UR_TYPE_GRPC = { 1: 6, 2: 7, 3: 8, 4: 9, 5: 10, 6: 11, 7: 12, 8: 13, 9: 14, 10: 15, 11: 16, 12: 19 };
+    // Statuts gRPC qui veulent dire « pas un objet de cette sorte » ; tout autre est une PANNE.
+    const GRPC_ABSENT = new Set([3, 5, 13]);
+    const GRPC_DELAI_MS = 8000;
+
+    function grpcCadre(msg) {
+        const cadre = [0, (msg.length >>> 24) & 255, (msg.length >>> 16) & 255, (msg.length >>> 8) & 255, msg.length & 255, ...msg];
+        let s = '';
+        for (const x of cadre) s += String.fromCharCode(x);
+        return btoa(s);
+    }
+    // Un appel au service ; rend le premier message, null si l'objet n'existe pas, lève sur une panne.
+    async function grpcObjet(methode, msg) {
+        const ctl = new AbortController();
+        const minut = setTimeout(() => ctl.abort(new DOMException('délai dépassé', 'TimeoutError')), GRPC_DELAI_MS);
+        let r, corps;
+        try {
+            r = await fetch(descartes() + '/grpc/com.waze.mapeditor.web.api.MapEditorWebServer/' + methode, {
+                method: 'POST', credentials: 'same-origin', signal: ctl.signal,
+                headers: { 'content-type': 'application/grpc-web-text', accept: 'application/grpc-web-text', 'x-grpc-web': '1' },
+                body: grpcCadre(msg),
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            corps = await r.text();
+        } finally { clearTimeout(minut); }
+        const g = grpcLireReponse(corps, { statut: r.headers.get('grpc-status'), message: r.headers.get('grpc-message') });
+        if (g.statut == null) throw new Error('gRPC : statut absent');
+        if (GRPC_ABSENT.has(g.statut)) return null;
+        if (g.statut) throw new Error('gRPC ' + g.statut + (g.cause ? ' ' + g.cause : ''));
+        return g.messages[0] && g.messages[0].length ? g.messages[0] : null;
+    }
+
+    // Une géométrie du service : { 1: forme (0 point, 1 polygone, 2 ligne), 2: point répété { 1: lon, 2: lat } }.
+    // Cherchée dans l'objet à toute profondeur : le numéro de son champ change d'une sorte à l'autre.
+    function pointDe(octets) {
+        try {
+            const c = pbLire(octets);
+            if (c.length === 2 && c[0][0] === 1 && c[1][0] === 2 && typeof c[0][1] === 'number' && typeof c[1][1] === 'number' && coordOk(c[1][1], c[0][1])) return [c[0][1], c[1][1]];
+        } catch (e) { }
+        return null;
+    }
+    function geometrieDans(champs, prof) {
+        const forme = champs.find(([n]) => n === 1), pts = [];
+        if (forme && typeof forme[1] === 'number' && forme[1] <= 2) {
+            for (const [n, v] of champs) if (n === 2 && v instanceof Uint8Array) { const p = pointDe(v); if (p) pts.push(p); }
+            if (pts.length) {
+                if (forme[1] === 0) return { type: 'Point', coordinates: pts[0] };
+                if (forme[1] === 2) return { type: 'LineString', coordinates: pts };
+                // Le service ne referme pas l'anneau ; GeoJSON (et le SDK, pour l'aperçu) le veut refermé.
+                const a = pts[0], z = pts[pts.length - 1];
+                return { type: 'Polygon', coordinates: [a[0] === z[0] && a[1] === z[1] ? pts : [...pts, a]] };
+            }
+        }
+        if (prof >= 4) return null;
+        for (const [, v] of champs) {
+            if (!(v instanceof Uint8Array)) continue;
+            let sous;
+            try { sous = pbLire(v); } catch (e) { continue; }
+            const g = geometrieDans(sous, prof + 1);
+            if (g) return g;
+        }
+        return null;
+    }
+    const texteDe = (champs, n) => { const c = champs.find(x => x[0] === n); if (!c || !(c[1] instanceof Uint8Array)) return ''; try { return new TextDecoder('utf-8', { fatal: true }).decode(c[1]); } catch (e) { return ''; } };
+    const nombreDe = (champs, n) => { const c = champs.find(x => x[0] === n); return c && typeof c[1] === 'number' ? c[1] : null; };
+
+    // Un objet du service ⇒ la ligne à afficher (cible, sélection, calques à allumer).
+    function ligneObjetServeur(sorte, id, champs) {
+        const geo = geometrieDans(champs, 0);
+        if (!geo) return null;
+        const zone = sorte.zone || (sorte.typeChamp ? TYPES_ZONE[nombreDe(champs, sorte.typeChamp)] : null);
+        const texte = sorte.texte ? texteDe(champs, sorte.texte) : '';
+        const nature = zone ? libelleType('hzTypes', zone) : t(sorte.nom);
+        // Le type d'UR du service n'a PAS la numérotation de `Features` (mesuré le 18/11/2026 : UR 27623415 =
+        // 9 ici, 14 dans le modèle) : on le ramène à celle de la table `urTypes`, un type inconnu ne s'affiche pas.
+        const typeUr = sorte.urType ? UR_TYPE_GRPC[nombreDe(champs, sorte.urType)] : null;
+        // Le mapIssueId vient avec l'UR : gardé, il évite un appel de plus à l'ouverture.
+        if (sorte.ot === 'mapUpdateRequest') { const mi = issueDe(champs); if (mi != null) issuesUr.set(+id, mi); }
+        const sel = { objectType: sorte.ot, ids: [id] };
+        const cible = cibleObjet(geo, sel, sorte.zoom);
+        if (sorte.ot === 'permanentHazard') cible.calques = calquesPour('permanentHazard', { type: zone });
+        else if (sorte.ot === 'restrictedDrivingArea' || sorte.ot === 'mapComment' || sorte.ot === 'mapUpdateRequest') cible.calques = calquesPour(sorte.ot, {});
+        else if (sorte.ot === 'venue') { cible.calques = calquesPour('venue', {}); cible.repli = REPLI_LIEU; }
+        const pt = centreDe(geo);
+        const ur = sorte.ot === 'mapUpdateRequest';
+        // État d'une UR : champ 6, 1 = ouverte (UR 27623415, mesuré). Une UR fermée n'est pas chargée par WME :
+        // on va au point sans chercher à l'ouvrir (sinon 18 s d'attente vaine).
+        const ouverteUr = ur && nombreDe(champs, 6) === 1;
+        if (ur && !ouverteUr) delete cible.sel;
+        // Le libellé porte le nom (zone réglementée, note, lieu) ou la description (UR) ; à défaut, la nature et l'ID.
+        const label = texte || nature + ' ' + id;
+        // L'ID s'affiche déjà à droite de la ligne (idTxt) : pas de redite dans le sous-titre.
+        const sub = ur ? [texte ? t('kUR') : '', typeUr != null ? libelleType('urTypes', typeUr) : '', ouverteUr ? t('urOpen') : t('urClosed')].filter(Boolean).join(' · ') : texte ? nature : '';
+        return { g: 'direct', k: sorte.k, label, sub, idTxt: String(id), score: 100, cible, geo: [geo], ptAff: pt || undefined, cleObj: sorte.ot + ':' + id, serveur: true };
+    }
+
+    // Toutes les sortes d'un coup, en parallèle. Rend les lignes trouvées ; lève si TOUT a échoué en panne
+    // (un service en panne ne doit pas passer pour « aucun objet » — audit n° 1).
+    async function identifierParId(id) {
+        const lieu = /\./.test(id);
+        const appels = lieu ? [[SORTE_LIEU, 'batchGetMapFeatures', [...pbChamp(1, [...new TextEncoder().encode(id)]), 0x10, ...pbVarint(SORTE_LIEU.f)]]]
+            : [...SORTES_ID.map(s => [s, 'batchGetMapFeatures', [...pbChamp(1, [...new TextEncoder().encode(id)]), 0x10, ...pbVarint(s.f)]]),
+                [SORTE_UR, 'getMapUpdateRequest', [0x08, ...pbVarint(+id)]]];
+        const reps = await Promise.allSettled(appels.map(([, m, msg]) => grpcObjet(m, msg)));
+        const pannes = reps.filter(r => r.status === 'rejected');
+        if (pannes.length === reps.length) throw pannes[0].reason;
+        if (pannes.length) logUneFois('grpc-id-' + pannes[0].reason.message, 'objet par ID : ' + pannes[0].reason.message);
+        const out = [], vus = new Set();
+        reps.forEach((r, i) => {
+            if (r.status !== 'fulfilled' || !r.value) return;
+            const sorte = appels[i][0];
+            let champs;
+            try {
+                champs = pbLire(r.value);
+                // batchGetMapFeatures : l'objet est le premier champ (son numéro dépend de la sorte).
+                if (sorte !== SORTE_UR) { const e = champs.find(([, v]) => v instanceof Uint8Array); if (!e) return; champs = pbLire(e[1]); }
+            } catch (e) { logUneFois('grpc-id-format', 'objet par ID : format de réponse inconnu'); return; }
+            const l = ligneObjetServeur(sorte, lieu ? id : +id, champs);
+            if (l && !vus.has(l.cleObj)) { vus.add(l.cleObj); out.push(l); }
+        });
+        out.partiel = pannes.length > 0;
+        return out;
+    }
+
+    // ID → lignes trouvées (gardées le temps de l'ouverture de la fenêtre : un objet peut bouger ou disparaître).
+    const identifications = new Map();
+    const identificationsEnCours = new Map();
+    // ID dont l'appel a échoué : la recherche par l'historique prend le relais, sans relancer le service
+    // en boucle ; oublié à la prochaine ouverture de la fenêtre.
+    const erreursIdent = new Set();
+    let minuterieIdent = null;
+    function lancerIdentification(id, q) {
+        if (identificationsEnCours.has(id)) return identificationsEnCours.get(id);
+        const p = identifierParId(id).then(lignes => ({ lignes }), e => { logUneFois('ident-' + e.message, 'objet par ID : ' + e.message); return { erreur: true }; })
+            .then(res => {
+                // Une réponse partielle VIDE (une sorte en panne, rien trouvé ailleurs) vaut un échec : l'objet
+                // était peut-être de la sorte en panne.
+                if (res.erreur || (res.lignes.partiel && !res.lignes.length)) erreursIdent.add(id);
+                else identifications.set(id, res.lignes);
+                identificationsEnCours.delete(id);
+                if (ouverte && q != null && champ.value.trim() === q) relancer();
+                return res;
+            });
+        identificationsEnCours.set(id, p);
+        return p;
     }
 
     // =====================================================================
