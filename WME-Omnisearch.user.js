@@ -9,7 +9,7 @@
 // @name:he      WME Omnisearch
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNCcgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0Jz48Y2lyY2xlIGN4PScxMCcgY3k9JzEwJyByPSc2LjcnIGZpbGw9J25vbmUnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPScyLjYnLz48cGF0aCBkPSdNMTUuMiAxNS4yIEwyMC42IDIwLjYnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPSczLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMCA1LjYgTDExLjEgOC45IEwxNC40IDEwIEwxMS4xIDExLjEgTDEwIDE0LjQgTDguOSAxMS4xIEw1LjYgMTAgTDguOSA4LjkgWicgZmlsbD0nI2ZiOGMwMCcvPjwvc3ZnPg==
 // @namespace    https://github.com/DrSlump34
-// @version      0.09.00
+// @version      0.10.01
 // @description  Search everything from one box (Ctrl+K): streets, house numbers, Waze places, cities, editors, any object by its ID (segment, node, place, update request, camera…), WME permalinks, links from other maps, coordinates (decimal, DMS, Lambert 93, Plus Codes) and Google places.
 // @description:fr Tout chercher depuis un seul champ (Ctrl+K) : voies, numéros, lieux Waze, villes, éditeurs, tout objet par son ID (segment, nœud, lieu, UR, radar…), permaliens WME, liens d'autres cartes, coordonnées (décimales, DMS, Lambert 93, Plus Codes) et lieux Google.
 // @description:de Alles aus einem Feld suchen (Strg+K): Straßen, Hausnummern, Waze-Orte, Städte, Editoren, jedes Objekt per ID (Segment, Knoten, Ort, Update Request, Blitzer…), WME-Permalinks, Links anderer Karten, Koordinaten (dezimal, GMS, Lambert 93, Plus Codes) und Google-Orte.
@@ -140,7 +140,7 @@
             optBtn: 'Button next to the WME search box',
             sbHelp: 'Help',
             hTypeT: 'What you can type',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>A street, a place, a city: words in any order, accents optional, <i>st</i> = <i>street</i> or <i>saint</i>, <i>dr</i> = <i>drive</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>12 rue clapies</td><td>A house number on a loaded street.</td></tr><tr><td>62324199</td><td>A segment, node, zone, restricted area or map comment ID; several segments separated by commas.</td></tr><tr><td>123.456.789</td><td>A place ID.</td></tr><tr><td>@pseudo</td><td>An editor, and everything they touched on screen.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinates: decimal, DMS (43°36\'38"N), Lambert 93 (770100 6279300) or Plus Code.</td></tr><tr><td>https://…</td><td>A WME permalink, or a link from Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>A SIREN or SIRET (French companies), found anywhere.</td></tr><tr><td>g: bakery</td><td>Google places only.</td></tr><tr><td>d: closures</td><td>Discuss topics only.</td></tr><tr><td>works</td><td>Closures within about {N}\u00a0km, update requests around the map, MTE by name anywhere (past ones too); zones and cameras, restricted areas, map comments and turn guidance on screen.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>A street, a place, a city: words in any order, accents optional, <i>st</i> = <i>street</i> or <i>saint</i>, <i>dr</i> = <i>drive</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>"Le Tampon"</td><td>Between quotes (straight or curly): only names that are exactly this, not “Le Tampon (Trois-Mares)”. Without quotes, a name with a part in brackets comes after the same name without one; type the bracket to search it too.</td></tr><tr><td>12 rue clapies</td><td>A house number on a loaded street.</td></tr><tr><td>62324199</td><td>A segment, node, zone, restricted area or map comment ID; several segments separated by commas.</td></tr><tr><td>123.456.789</td><td>A place ID.</td></tr><tr><td>@pseudo</td><td>An editor, and everything they touched on screen.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinates: decimal, DMS (43°36\'38"N), Lambert 93 (770100 6279300) or Plus Code.</td></tr><tr><td>https://…</td><td>A WME permalink, or a link from Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>A SIREN or SIRET (French companies), found anywhere.</td></tr><tr><td>g: bakery</td><td>Google places only.</td></tr><tr><td>d: closures</td><td>Discuss topics only.</td></tr><tr><td>works</td><td>Closures within about {N}\u00a0km, update requests around the map, MTE by name anywhere (past ones too); zones and cameras, restricted areas, map comments and turn guidance on screen.</td></tr></table>',
             hKeysT: 'Keyboard',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through the results; the map shows the one you are on.</td></tr><tr><td><kbd>Enter</kbd></td><td>Go there and select it.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copy its permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Open it in a new tab.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Open the Google Maps place of a Waze place linked to Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Next filter (streets, places…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Close.</td></tr></table>',
             hSrcT: 'Where the results come from',
@@ -330,7 +330,7 @@
             optBtn: 'Bouton à côté de la recherche de WME',
             sbHelp: 'Aide',
             hTypeT: 'Ce qu\'on peut taper',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>Une voie, un lieu, une ville\u00a0: mots dans n\'importe quel ordre, accents facultatifs, <i>st</i> = <i>saint</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>12 rue clapies</td><td>Un numéro sur une voie chargée.</td></tr><tr><td>62324199</td><td>Un ID de segment, de nœud, de zone, de zone réglementée ou de commentaire de carte\u00a0; plusieurs segments, séparés par des virgules.</td></tr><tr><td>123.456.789</td><td>Un ID de lieu.</td></tr><tr><td>@pseudo</td><td>Un éditeur, et tout ce qu\'il a touché à l\'écran.</td></tr><tr><td>43.6107, 3.8767</td><td>Des coordonnées\u00a0: décimales, DMS (43°36\'38"N), Lambert 93 (770100 6279300) ou Plus Code.</td></tr><tr><td>https://…</td><td>Un permalien WME, ou un lien Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN ou un SIRET (entreprises françaises), trouvé partout.</td></tr><tr><td>g: boulangerie</td><td>Les lieux Google seulement.</td></tr><tr><td>d: fermetures</td><td>Les sujets Discuss seulement.</td></tr><tr><td>travaux</td><td>Fermetures dans un rayon d\'environ {N}\u00a0km, UR autour de la carte, MTE par leur nom partout (passés compris)\u00a0; zones et radars, zones réglementées, notes de carte et guidage des virages à l\'écran.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>Une voie, un lieu, une ville\u00a0: mots dans n\'importe quel ordre, accents facultatifs, <i>st</i> = <i>saint</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre guillemets (droits ou typographiques)\u00a0: seuls les noms qui sont exactement celui-là, pas «\u00a0Le Tampon (Trois-Mares)\u00a0». Sans guillemets, un nom qui a une partie entre parenthèses passe après le même nom sans\u00a0; tapez la parenthèse pour la chercher aussi.</td></tr><tr><td>12 rue clapies</td><td>Un numéro sur une voie chargée.</td></tr><tr><td>62324199</td><td>Un ID de segment, de nœud, de zone, de zone réglementée ou de commentaire de carte\u00a0; plusieurs segments, séparés par des virgules.</td></tr><tr><td>123.456.789</td><td>Un ID de lieu.</td></tr><tr><td>@pseudo</td><td>Un éditeur, et tout ce qu\'il a touché à l\'écran.</td></tr><tr><td>43.6107, 3.8767</td><td>Des coordonnées\u00a0: décimales, DMS (43°36\'38"N), Lambert 93 (770100 6279300) ou Plus Code.</td></tr><tr><td>https://…</td><td>Un permalien WME, ou un lien Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN ou un SIRET (entreprises françaises), trouvé partout.</td></tr><tr><td>g: boulangerie</td><td>Les lieux Google seulement.</td></tr><tr><td>d: fermetures</td><td>Les sujets Discuss seulement.</td></tr><tr><td>travaux</td><td>Fermetures dans un rayon d\'environ {N}\u00a0km, UR autour de la carte, MTE par leur nom partout (passés compris)\u00a0; zones et radars, zones réglementées, notes de carte et guidage des virages à l\'écran.</td></tr></table>',
             hKeysT: 'Clavier',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Parcourir les résultats\u00a0; la carte montre celui où vous êtes.</td></tr><tr><td><kbd>Entrée</kbd></td><td>Y aller et le sélectionner.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Entrée</kbd></td><td>Copier son permalien.</td></tr><tr><td><kbd>Maj</kbd> <kbd>Entrée</kbd></td><td>L\'ouvrir dans un nouvel onglet.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Entrée</kbd></td><td>Ouvrir la fiche Google Maps d\'un lieu Waze rattaché à Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtre suivant (voies, lieux…).</td></tr><tr><td><kbd>Échap</kbd></td><td>Fermer.</td></tr></table>',
             hSrcT: 'D\'où viennent les résultats',
@@ -520,7 +520,7 @@
             optBtn: 'Schaltfläche neben der WME-Suche',
             sbHelp: 'Hilfe',
             hTypeT: 'Was man eingeben kann',
-            hTypeB: '<table class="wos-help-table"><tr><td>Hauptstraße</td><td>Eine Straße, ein Ort, eine Stadt: Wörter in beliebiger Reihenfolge, Akzente optional, <i>str</i> = <i>straße</i>…</td></tr><tr><td>12 hauptstraße</td><td>Eine Hausnummer an einer geladenen Straße.</td></tr><tr><td>62324199</td><td>Eine Segment-, Knoten-, Zonen-, Beschränkte-Zonen- oder Kartenkommentar-ID; mehrere Segmente durch Kommas getrennt.</td></tr><tr><td>123.456.789</td><td>Eine Orts-ID.</td></tr><tr><td>@name</td><td>Ein Editor und alles, was er auf dem Bildschirm bearbeitet hat.</td></tr><tr><td>43.6107, 3.8767</td><td>Koordinaten: dezimal, GMS (43°36\'38"N), Lambert 93 oder Plus Code.</td></tr><tr><td>https://…</td><td>Ein WME-Permalink oder ein Link von Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Eine SIREN oder SIRET (französische Unternehmen), überall gefunden.</td></tr><tr><td>g: bäckerei</td><td>Nur Google-Orte.</td></tr><tr><td>d: sperrung</td><td>Nur Discuss-Themen.</td></tr><tr><td>baustelle</td><td>Sperrungen im Umkreis von etwa {N}\u00a0km, Update Requests rund um die Karte, MTE nach Namen überall (auch vergangene); Zonen und Blitzer, beschränkte Zonen, Kartenkommentare und Abbiegehinweise auf dem Bildschirm.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Hauptstraße</td><td>Eine Straße, ein Ort, eine Stadt: Wörter in beliebiger Reihenfolge, Akzente optional, <i>str</i> = <i>straße</i>…</td></tr><tr><td>"Le Tampon"</td><td>In Anführungszeichen (gerade oder typografisch): nur Namen, die genau so lauten, nicht „Le Tampon (Trois-Mares)“. Ohne Anführungszeichen kommt ein Name mit einem Teil in Klammern nach demselben Namen ohne; tippen Sie die Klammer, um sie mitzusuchen.</td></tr><tr><td>12 hauptstraße</td><td>Eine Hausnummer an einer geladenen Straße.</td></tr><tr><td>62324199</td><td>Eine Segment-, Knoten-, Zonen-, Beschränkte-Zonen- oder Kartenkommentar-ID; mehrere Segmente durch Kommas getrennt.</td></tr><tr><td>123.456.789</td><td>Eine Orts-ID.</td></tr><tr><td>@name</td><td>Ein Editor und alles, was er auf dem Bildschirm bearbeitet hat.</td></tr><tr><td>43.6107, 3.8767</td><td>Koordinaten: dezimal, GMS (43°36\'38"N), Lambert 93 oder Plus Code.</td></tr><tr><td>https://…</td><td>Ein WME-Permalink oder ein Link von Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Eine SIREN oder SIRET (französische Unternehmen), überall gefunden.</td></tr><tr><td>g: bäckerei</td><td>Nur Google-Orte.</td></tr><tr><td>d: sperrung</td><td>Nur Discuss-Themen.</td></tr><tr><td>baustelle</td><td>Sperrungen im Umkreis von etwa {N}\u00a0km, Update Requests rund um die Karte, MTE nach Namen überall (auch vergangene); Zonen und Blitzer, beschränkte Zonen, Kartenkommentare und Abbiegehinweise auf dem Bildschirm.</td></tr></table>',
             hKeysT: 'Tastatur',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Durch die Ergebnisse gehen; die Karte zeigt das aktuelle.</td></tr><tr><td><kbd>Enter</kbd></td><td>Hingehen und auswählen.</td></tr><tr><td><kbd>Strg</kbd> <kbd>Enter</kbd></td><td>Permalink kopieren.</td></tr><tr><td><kbd>Umschalt</kbd> <kbd>Enter</kbd></td><td>In neuem Tab öffnen.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Den Google-Maps-Eintrag eines mit Google verknüpften Waze-Orts öffnen.</td></tr><tr><td><kbd>Tab</kbd></td><td>Nächster Filter (Straßen, Orte…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen.</td></tr></table>',
             hSrcT: 'Woher die Ergebnisse kommen',
@@ -710,7 +710,7 @@
             optBtn: 'Botón junto a la búsqueda de WME',
             sbHelp: 'Ayuda',
             hTypeT: 'Qué se puede escribir',
-            hTypeB: '<table class="wos-help-table"><tr><td>Calle Mayor</td><td>Una calle, un lugar, una ciudad: palabras en cualquier orden, tildes opcionales, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>12 calle mayor</td><td>Un número en una calle cargada.</td></tr><tr><td>62324199</td><td>Un ID de segmento, nodo, zona, zona restringida o comentario de mapa; varios segmentos separados por comas.</td></tr><tr><td>123.456.789</td><td>Un ID de lugar.</td></tr><tr><td>@usuario</td><td>Un editor y todo lo que tocó en pantalla.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimales, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un enlace permanente de WME, o un enlace de Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN o SIRET (empresas francesas), en cualquier parte.</td></tr><tr><td>g: panadería</td><td>Solo lugares de Google.</td></tr><tr><td>d: cierres</td><td>Solo temas de Discuss.</td></tr><tr><td>obras</td><td>Cierres en unos {N}\u00a0km, solicitudes de actualización alrededor del mapa, MTE por nombre en todas partes (pasados incluidos); zonas y radares, zonas restringidas, comentarios de mapa y guía de giros en pantalla.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Calle Mayor</td><td>Una calle, un lugar, una ciudad: palabras en cualquier orden, tildes opcionales, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre comillas (rectas o tipográficas): solo los nombres que son exactamente ese, no «Le Tampon (Trois-Mares)». Sin comillas, un nombre con una parte entre paréntesis va después del mismo nombre sin ella; escriba el paréntesis para buscarla también.</td></tr><tr><td>12 calle mayor</td><td>Un número en una calle cargada.</td></tr><tr><td>62324199</td><td>Un ID de segmento, nodo, zona, zona restringida o comentario de mapa; varios segmentos separados por comas.</td></tr><tr><td>123.456.789</td><td>Un ID de lugar.</td></tr><tr><td>@usuario</td><td>Un editor y todo lo que tocó en pantalla.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimales, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un enlace permanente de WME, o un enlace de Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN o SIRET (empresas francesas), en cualquier parte.</td></tr><tr><td>g: panadería</td><td>Solo lugares de Google.</td></tr><tr><td>d: cierres</td><td>Solo temas de Discuss.</td></tr><tr><td>obras</td><td>Cierres en unos {N}\u00a0km, solicitudes de actualización alrededor del mapa, MTE por nombre en todas partes (pasados incluidos); zonas y radares, zonas restringidas, comentarios de mapa y guía de giros en pantalla.</td></tr></table>',
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Recorrer los resultados; el mapa muestra el actual.</td></tr><tr><td><kbd>Intro</kbd></td><td>Ir allí y seleccionarlo.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Intro</kbd></td><td>Copiar su enlace permanente.</td></tr><tr><td><kbd>Mayús</kbd> <kbd>Intro</kbd></td><td>Abrirlo en una pestaña nueva.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Intro</kbd></td><td>Abrir la ficha de Google Maps de un lugar de Waze vinculado a Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro siguiente (calles, lugares…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Cerrar.</td></tr></table>',
             hSrcT: 'De dónde vienen los resultados',
@@ -900,7 +900,7 @@
             optBtn: 'Pulsante accanto alla ricerca di WME',
             sbHelp: 'Aiuto',
             hTypeT: 'Cosa si può scrivere',
-            hTypeB: '<table class="wos-help-table"><tr><td>Via Roma</td><td>Una strada, un luogo, una città: parole in qualsiasi ordine, accenti facoltativi, <i>v</i> = <i>via</i>, <i>p.za</i> = <i>piazza</i>…</td></tr><tr><td>12 via roma</td><td>Un numero civico su una strada caricata.</td></tr><tr><td>62324199</td><td>Un ID di segmento, nodo, zona, zona limitata o commento mappa; più segmenti separati da virgole.</td></tr><tr><td>123.456.789</td><td>Un ID di luogo.</td></tr><tr><td>@utente</td><td>Un editor e tutto ciò che ha toccato sullo schermo.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinate: decimali, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un permalink WME, o un link di Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN o SIRET (imprese francesi), ovunque.</td></tr><tr><td>g: panetteria</td><td>Solo luoghi Google.</td></tr><tr><td>d: chiusure</td><td>Solo argomenti Discuss.</td></tr><tr><td>lavori</td><td>Chiusure entro circa {N}\u00a0km, richieste di aggiornamento intorno alla mappa, MTE per nome ovunque (anche passati); zone e autovelox, zone limitate, commenti mappa e indicazioni di svolta sullo schermo.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Via Roma</td><td>Una strada, un luogo, una città: parole in qualsiasi ordine, accenti facoltativi, <i>v</i> = <i>via</i>, <i>p.za</i> = <i>piazza</i>…</td></tr><tr><td>"Le Tampon"</td><td>Tra virgolette (dritte o tipografiche): solo i nomi esattamente uguali, non «Le Tampon (Trois-Mares)». Senza virgolette, un nome con una parte tra parentesi viene dopo lo stesso nome senza; scrivete la parentesi per cercarla.</td></tr><tr><td>12 via roma</td><td>Un numero civico su una strada caricata.</td></tr><tr><td>62324199</td><td>Un ID di segmento, nodo, zona, zona limitata o commento mappa; più segmenti separati da virgole.</td></tr><tr><td>123.456.789</td><td>Un ID di luogo.</td></tr><tr><td>@utente</td><td>Un editor e tutto ciò che ha toccato sullo schermo.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinate: decimali, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un permalink WME, o un link di Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN o SIRET (imprese francesi), ovunque.</td></tr><tr><td>g: panetteria</td><td>Solo luoghi Google.</td></tr><tr><td>d: chiusure</td><td>Solo argomenti Discuss.</td></tr><tr><td>lavori</td><td>Chiusure entro circa {N}\u00a0km, richieste di aggiornamento intorno alla mappa, MTE per nome ovunque (anche passati); zone e autovelox, zone limitate, commenti mappa e indicazioni di svolta sullo schermo.</td></tr></table>',
             hKeysT: 'Tastiera',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Scorrere i risultati; la mappa mostra quello corrente.</td></tr><tr><td><kbd>Invio</kbd></td><td>Andarci e selezionarlo.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Invio</kbd></td><td>Copiare il permalink.</td></tr><tr><td><kbd>Maiusc</kbd> <kbd>Invio</kbd></td><td>Aprirlo in una nuova scheda.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Invio</kbd></td><td>Aprire la scheda Google Maps di un luogo Waze collegato a Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro successivo (strade, luoghi…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Chiudere.</td></tr></table>',
             hSrcT: 'Da dove vengono i risultati',
@@ -1090,7 +1090,7 @@
             optBtn: 'Botão ao lado da busca do WME',
             sbHelp: 'Ajuda',
             hTypeT: 'O que dá para digitar',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um lugar, uma cidade: palavras em qualquer ordem, acentos opcionais, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>12 rua augusta</td><td>Um número em uma rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de lugar.</td></tr><tr><td>@usuario</td><td>Um editor e tudo o que ele mexeu na tela.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou um link do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Um SIREN ou SIRET (empresas francesas), em qualquer lugar.</td></tr><tr><td>g: padaria</td><td>Só lugares do Google.</td></tr><tr><td>d: bloqueios</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Bloqueios num raio de cerca de {N}\u00a0km, solicitações de atualização ao redor do mapa, MTE pelo nome em qualquer lugar (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de conversões na tela.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um lugar, uma cidade: palavras em qualquer ordem, acentos opcionais, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre aspas (retas ou tipográficas): só os nomes que são exatamente esse, não “Le Tampon (Trois-Mares)”. Sem aspas, um nome com uma parte entre parênteses vem depois do mesmo nome sem ela; digite o parêntese para buscá-la também.</td></tr><tr><td>12 rua augusta</td><td>Um número em uma rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de lugar.</td></tr><tr><td>@usuario</td><td>Um editor e tudo o que ele mexeu na tela.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou um link do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Um SIREN ou SIRET (empresas francesas), em qualquer lugar.</td></tr><tr><td>g: padaria</td><td>Só lugares do Google.</td></tr><tr><td>d: bloqueios</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Bloqueios num raio de cerca de {N}\u00a0km, solicitações de atualização ao redor do mapa, MTE pelo nome em qualquer lugar (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de conversões na tela.</td></tr></table>',
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Percorrer os resultados; o mapa mostra o atual.</td></tr><tr><td><kbd>Enter</kbd></td><td>Ir até lá e selecionar.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copiar o permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Abrir em uma nova aba.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Abrir a ficha no Google Maps de um lugar do Waze vinculado ao Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Próximo filtro (ruas, lugares…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Fechar.</td></tr></table>',
             hSrcT: 'De onde vêm os resultados',
@@ -1280,7 +1280,7 @@
             optBtn: 'Botão ao lado da pesquisa do WME',
             sbHelp: 'Ajuda',
             hTypeT: 'O que se pode escrever',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um local, uma cidade: palavras por qualquer ordem, acentos facultativos, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>12 rua augusta</td><td>Um número de porta numa rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de local.</td></tr><tr><td>@utilizador</td><td>Um editor e tudo o que tocou no ecrã.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou uma ligação do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Um SIREN ou SIRET (empresas francesas), em qualquer lado.</td></tr><tr><td>g: padaria</td><td>Só locais Google.</td></tr><tr><td>d: cortes</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Cortes num raio de cerca de {N}\u00a0km, pedidos de atualização à volta do mapa, MTE pelo nome em qualquer sítio (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de viragens no ecrã.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um local, uma cidade: palavras por qualquer ordem, acentos facultativos, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre aspas (retas ou tipográficas): só os nomes que são exatamente esse, não «Le Tampon (Trois-Mares)». Sem aspas, um nome com uma parte entre parênteses vem depois do mesmo nome sem ela; escreva o parêntese para a pesquisar também.</td></tr><tr><td>12 rua augusta</td><td>Um número de porta numa rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de local.</td></tr><tr><td>@utilizador</td><td>Um editor e tudo o que tocou no ecrã.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou uma ligação do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Um SIREN ou SIRET (empresas francesas), em qualquer lado.</td></tr><tr><td>g: padaria</td><td>Só locais Google.</td></tr><tr><td>d: cortes</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Cortes num raio de cerca de {N}\u00a0km, pedidos de atualização à volta do mapa, MTE pelo nome em qualquer sítio (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de viragens no ecrã.</td></tr></table>',
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Percorrer os resultados; o mapa mostra o atual.</td></tr><tr><td><kbd>Enter</kbd></td><td>Ir até lá e selecionar.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copiar o permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Abrir num novo separador.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Abrir a ficha no Google Maps de um local do Waze associado ao Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro seguinte (ruas, locais…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Fechar.</td></tr></table>',
             hSrcT: 'De onde vêm os resultados',
@@ -1470,7 +1470,7 @@
             optBtn: 'כפתור ליד החיפוש של WME',
             sbHelp: 'עזרה',
             hTypeT: 'מה אפשר להקליד',
-            hTypeB: '<table class="wos-help-table"><tr><td>הרצל</td><td>רחוב, מקום, עיר: מילים בכל סדר.</td></tr><tr><td>12 הרצל</td><td>מספר בית ברחוב טעון.</td></tr><tr><td>62324199</td><td>מזהה של מקטע, צומת, אזור, אזור מוגבל או הערת מפה; כמה מקטעים מופרדים בפסיקים.</td></tr><tr><td>123.456.789</td><td>מזהה מקום.</td></tr><tr><td>@<bdi>user</bdi></td><td>עורך וכל מה שנגע בו על המסך.</td></tr><tr><td><bdi>32.08, 34.78</bdi></td><td>קואורדינטות: עשרוניות, מעלות-דקות-שניות או Plus Code.</td></tr><tr><td><bdi>https://…</bdi></td><td>קישור קבוע של WME, או קישור מ-Google Maps,&nbsp;OSM,&nbsp;Apple,&nbsp;Bing,&nbsp;Mapillary,&nbsp;Live Map.</td></tr><tr><td><bdi>552\u00a0100\u00a0554</bdi></td><td>מספר SIREN או SIRET (חברות צרפתיות), בכל מקום.</td></tr><tr><td><bdi>g:</bdi> מאפייה</td><td>מקומות Google בלבד.</td></tr><tr><td><bdi>d:</bdi> חסימות</td><td>נושאי Discuss בלבד.</td></tr><tr><td>עבודות</td><td>חסימות ברדיוס של כ-{N}\u00a0ק״מ, בקשות עדכון סביב המפה, MTE לפי שם בכל מקום (כולל עבר); אזורים ומצלמות, אזורים מוגבלים, הערות מפה והנחיות פנייה על המסך.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>הרצל</td><td>רחוב, מקום, עיר: מילים בכל סדר.</td></tr><tr><td><bdi>"Le Tampon"</bdi></td><td>בין מירכאות (ישרות או מסולסלות): רק שמות שהם בדיוק כך, לא <bdi>Le Tampon (Trois-Mares)</bdi>. בלי מירכאות, שם עם חלק בסוגריים יופיע אחרי אותו שם בלעדיו; הקלידו את הסוגריים כדי לחפש גם אותם.</td></tr><tr><td>12 הרצל</td><td>מספר בית ברחוב טעון.</td></tr><tr><td>62324199</td><td>מזהה של מקטע, צומת, אזור, אזור מוגבל או הערת מפה; כמה מקטעים מופרדים בפסיקים.</td></tr><tr><td>123.456.789</td><td>מזהה מקום.</td></tr><tr><td>@<bdi>user</bdi></td><td>עורך וכל מה שנגע בו על המסך.</td></tr><tr><td><bdi>32.08, 34.78</bdi></td><td>קואורדינטות: עשרוניות, מעלות-דקות-שניות או Plus Code.</td></tr><tr><td><bdi>https://…</bdi></td><td>קישור קבוע של WME, או קישור מ-Google Maps,&nbsp;OSM,&nbsp;Apple,&nbsp;Bing,&nbsp;Mapillary,&nbsp;Live Map.</td></tr><tr><td><bdi>552\u00a0100\u00a0554</bdi></td><td>מספר SIREN או SIRET (חברות צרפתיות), בכל מקום.</td></tr><tr><td><bdi>g:</bdi> מאפייה</td><td>מקומות Google בלבד.</td></tr><tr><td><bdi>d:</bdi> חסימות</td><td>נושאי Discuss בלבד.</td></tr><tr><td>עבודות</td><td>חסימות ברדיוס של כ-{N}\u00a0ק״מ, בקשות עדכון סביב המפה, MTE לפי שם בכל מקום (כולל עבר); אזורים ומצלמות, אזורים מוגבלים, הערות מפה והנחיות פנייה על המסך.</td></tr></table>',
             hKeysT: 'מקלדת',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>מעבר בין התוצאות; המפה מראה את הנוכחית.</td></tr><tr><td><kbd>Enter</kbd></td><td>מעבר אליה ובחירתה.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>העתקת הקישור הקבוע.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>פתיחה בכרטיסייה חדשה.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>פתיחת המקום ב-Google Maps של מקום Waze המקושר ל-Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>המסנן הבא (רחובות, מקומות…).</td></tr><tr><td><kbd>Esc</kbd></td><td>סגירה.</td></tr></table>',
             hSrcT: 'מאיפה מגיעות התוצאות',
@@ -1702,7 +1702,7 @@
         .toLowerCase().replace(/[ßæøœłđıþ]/g, c => LETTRES[c])
         .replace(/([\u05d0-\u05ea])["'״׳]+(?=[\u05d0-\u05ea])/g, '$1')
         .replace(/(^|[\s(])(p|v|c|l)\.(za|le|so|go|lo)(?=[\s.,;:)]|$)/g, '$1$2$3')
-        .replace(/[’'`´"«»״׳\-_.,;:/()[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+        .replace(/[’‘'`´"“”„«»‹›״׳\-_.,;:/()[\]]/g, ' ').replace(/\s+/g, ' ').trim();
 
     // Abréviations courantes des noms de voies, dans les langues du script : elles valent dans les
     // deux sens, une donnée qui écrit « St » répond à « street » comme à « saint », et une recherche
@@ -1725,6 +1725,48 @@
         for (const m of mots.slice()) if (ABR[m]) mots.push(...ABR[m]);
         return mots;
     };
+
+    // Recherche EXACTE entre guillemets (demande de Glenan56, Discord, 14/12/2026) : `"Le Tampon"` ne
+    // garde que les objets dont le nom, casse, accents et ponctuation ignorés, est EXACTEMENT cette
+    // phrase — ni « Le Tampon (Trois-Mares) », ni « Trois-Mares (Le Tampon) ». Guillemets droits ou
+    // typographiques (« » “ ” „), appariés dans n'importe quel sens. Plusieurs phrases entre guillemets :
+    // l'une OU l'autre. Le texte hors guillemets se cherche comme d'habitude, la ville comprise
+    // (`"Rue de la Gare" tampon` : la voie de ce nom exact, au Tampon). Un guillemet encore seul (frappe
+    // en cours) ne filtre rien ; le « " » d'un sigle hébreu (צה"ל) n'est pas un guillemet.
+    // Un nom COLLÉ avec ses propres guillemets (`Bar "Le Central"`, `Résidence « Les Pins »`) reste
+    // trouvé : le nom entier, guillemets ôtés, égal à toute la saisie vaut correspondance exacte
+    // (relecture indépendante de la 0.10.00, 15/12/2026) — seulement si la saisie ne COMMENCE pas par
+    // le guillemet : `"Rue de la Gare" tampon` reste « ce nom exact, au Tampon », et ne ramène pas une
+    // « Rue de la Gare Tampon » (seconde relecture). Marque `colle` lue par `score` et par le filtre Google.
+    // Les jetons rendus (tous les mots, pour le surlignage) portent trois marques lues par `score` :
+    // `exacts` (les phrases), `libres` (les mots hors guillemets) et `paren` (la saisie a une parenthèse).
+    const GUILL = '"“”„«»';
+    const sansGuillemets = q => String(q || '').replace(/([\u05d0-\u05ea])"(?=[\u05d0-\u05ea])/g, '$1״')
+        .replace(new RegExp('[' + GUILL + ']', 'g'), ' ').replace(/\s+/g, ' ').trim();
+    function preparer(q) {
+        const s = String(q || '').replace(/([\u05d0-\u05ea])"(?=[\u05d0-\u05ea])/g, '$1״');
+        const exacts = [];
+        const libre = s.replace(new RegExp('[' + GUILL + ']([^' + GUILL + ']*)[' + GUILL + ']', 'g'), (m, p) => { const n = norm(p); if (n && !exacts.includes(n)) exacts.push(n); return ' '; });
+        const requete = norm(s), jetons = requete.split(' ').filter(Boolean);
+        jetons.exacts = exacts;
+        jetons.libres = norm(libre).split(' ').filter(Boolean);
+        jetons.paren = /[()]/.test(s);
+        jetons.colle = exacts.length > 0 && !new RegExp('^\\s*[' + GUILL + ']').test(s);
+        return { requete, jetons };
+    }
+    // Un nom qui porte une partie entre parenthèses (« Le Tampon (Trois-Mares) ») : tant que la saisie
+    // n'en contient pas, il passe APRÈS le même nom sans parenthèses (demande de Glenan56, 14/12/2026).
+    // Il reste trouvé (« Saint-Pierre » doit pouvoir mener à « Saint-Pierre (La Réunion) ») ; c'est la
+    // recherche entre guillemets qui l'écarte. Une saisie avec parenthèse compare tout le nom, parenthèse
+    // comprise (la normalisation n'en retire que les signes, pas le contenu).
+    const aParen = s => /[()]/.test(String(s || ''));
+    // 0,45 point de score = 4,5 points de rang : à force égale, le nom à parenthèses ne repasse devant que
+    // s'il est à l'écran ET à moins de 1,4 km (vue 3 + distance 2·e^(−d/5 km)). Le nom identique à la
+    // saisie, lui, garde ses 6 points d'avance (« le tampon » ⇒ Le Tampon d'abord). Pas plus : un mot
+    // EXACT à parenthèses (« Gare (SNCF) », « Rue de la Gare (Haute) ») doit rester devant un simple
+    // début de mot (« Garenne ») même à l'écran ; 1 point, l'écart entre les deux, les inversait
+    // (relecture indépendante de la 0.10.00, 15/12/2026).
+    const MALUS_PAREN = 0.45;
 
     // Une faute de frappe au plus (insertion, suppression, substitution, inversion).
     function uneFaute(a, b) {
@@ -1756,9 +1798,14 @@
     }
     // contexte : des mots qui peuvent COMPLÉTER une recherche (la ville d'une voie) sans suffire à
     // eux seuls — sinon « montpellier » listerait toutes les voies de Montpellier.
-    function score(jetons, mots, plein, requete, contexte) {
-        let s = 0, dansNom = 0;
-        for (const j of jetons) {
+    // paren : le nom porte une partie entre parenthèses (voir `aParen`) ; jetons.exacts : les phrases
+    // entre guillemets, dont le nom normalisé (`plein`) doit être l'une (voir `preparer`).
+    function score(jetons, mots, plein, requete, contexte, paren) {
+        // Le nom EST l'une des phrases : elle vaut un nom exact ; seuls les mots hors guillemets restent à trouver.
+        const exactes = !!(jetons.exacts && jetons.exacts.length);
+        if (exactes && !jetons.exacts.includes(plein) && !(jetons.colle && plein === requete)) return 0;
+        let s = exactes ? 6 : 0, dansNom = exactes ? 1 : 0;
+        for (const j of exactes ? jetons.libres : jetons) {
             const m = force(j, mots);
             if (m) { s += m; dansNom++; continue; }
             if (contexte && force(j, contexte) >= 2) { s += 1; continue; }
@@ -1767,7 +1814,8 @@
         if (!dansNom) return 0;
         if (plein === requete) s += 6;
         else if (plein.startsWith(requete)) s += 3;
-        return s - mots.length * 0.03;
+        s -= mots.length * 0.03;
+        return paren && !jetons.paren ? Math.max(s - MALUS_PAREN, 0.001) : s;
     }
 
     // Les morceaux du libellé qui correspondent, en gras. La normalisation change la longueur
@@ -2182,7 +2230,7 @@
             const cle = norm(rue.name) + '|' + (rue.cityId || 0);
             let v = voies.get(cle);
             if (!v) {
-                v = { nom: rue.name, ville: nomVille(rue.cityId), segs: [], alt: true, mots: motsDe(rue.name), ctx: motsDe(nomVille(rue.cityId)), plein: norm(rue.name) };
+                v = { nom: rue.name, ville: nomVille(rue.cityId), segs: [], alt: true, mots: motsDe(rue.name), ctx: motsDe(nomVille(rue.cityId)), plein: norm(rue.name), paren: aParen(rue.name) };
                 voies.set(cle, v);
             }
             v.segs.push(seg);
@@ -2198,11 +2246,11 @@
             // Les virages qui portent un guidage avancé (IGA) : 8 sur 2 307 autour de Montpellier, mesuré.
             virages: virages.filter(v => v.hasTurnGuidance && v.turnGuidance),
             lieuxIdx: lieux.filter(l => l.name || (l.aliases && l.aliases.length)).map(l => ({
-                l, mots: motsDe([l.name, ...(l.aliases || [])].join(' ')), plein: norm(l.name),
+                l, mots: motsDe([l.name, ...(l.aliases || [])].join(' ')), plein: norm(l.name), paren: aParen(l.name),
                 cat: (l.categories || []).map(c => cats.get(c) || c)[0] || '',
             })),
             villesIdx: villes.filter(v => !v.isEmpty && v.name).map(v => ({
-                v, mots: motsDe(v.name), plein: norm(v.name),
+                v, mots: motsDe(v.name), plein: norm(v.name), paren: aParen(v.name),
                 etat: (etatParId.get(v.stateId) || {}).name || '', pays: (paysParId.get(v.countryId) || {}).name || '',
             })),
         };
@@ -2703,7 +2751,7 @@
         const ix = await lireIndex();
         const out = [];
         const editeur = q.startsWith('@');
-        const requete = norm(editeur ? q.slice(1) : q), jetons = requete.split(' ').filter(Boolean);
+        const { requete, jetons } = preparer(editeur ? q.slice(1) : q);
         if (!jetons.length && !editeur) return out;
         const veut = g => filtre === 'all' || filtre === g;
 
@@ -2721,7 +2769,7 @@
             if (editeur || filtre === 'editor') return out;
         }
         if (veut('street')) for (const v of ix.voies) {
-            const s = score(jetons, v.mots, v.plein, requete, v.ctx);
+            const s = score(jetons, v.mots, v.plein, requete, v.ctx, v.paren);
             if (!s) continue;
             const geos = v.segs.map(x => x.geometry), b = emprise(geos);
             out.push({ g: 'street', k: 'street', label: v.nom, sub: [v.ville || t('noCity'), t('nSeg', v.segs.length), v.alt ? t('altName') : ''].filter(Boolean).join(' · '),
@@ -2729,11 +2777,11 @@
                 cible: { lon: (b[0] + b[2]) / 2, lat: (b[1] + b[3]) / 2, bbox: b, zoomMin: 16, sel: { objectType: 'segment', ids: v.segs.map(x => x.id) } } });
         }
         if (veut('venue')) for (const x of ix.lieuxIdx) {
-            const s = score(jetons, x.mots, x.plein, requete);
+            const s = score(jetons, x.mots, x.plein, requete, null, x.paren);
             if (s) out.push(ligneLieu(x, s, jetons));
         }
         if (veut('city')) for (const x of ix.villesIdx) {
-            const s = score(jetons, x.mots, x.plein, requete);
+            const s = score(jetons, x.mots, x.plein, requete, null, x.paren);
             if (!s || !x.v.geometry) continue;
             out.push({ g: 'city', k: 'city', label: x.v.name, sub: [x.etat, x.pays].filter(Boolean).join(', '), score: s,
                 cible: { lon: x.v.geometry.coordinates[0], lat: x.v.geometry.coordinates[1], zoom: 14 }, geo: [x.v.geometry] });
@@ -2746,18 +2794,18 @@
             const exact = q.trim();
             for (const z of ix.zones) {
                 const type = libelleType('hzTypes', z.type);
-                const s = String(z.id) === exact ? 50 : score(jetons, motsDe([z.name, type].join(' ')), norm(z.name || type), requete);
+                const s = String(z.id) === exact ? 50 : score(jetons, motsDe([z.name, type].join(' ')), norm(z.name || type), requete, null, aParen(z.name));
                 if (s && z.geometry) out.push({ g: 'hazard', k: 'hazard', label: z.name || type, sub: [z.name ? type : '', nomRue(segParId.get(z.segmentId)), 'ID ' + z.id].filter(Boolean).join(' · '), score: s,
                     cible: cibleCalque(z.geometry, 'permanentHazard', z, 17), geo: [z.geometry] });
             }
             for (const a of ix.rda) {
-                const s = String(a.id) === exact ? 50 : score(jetons, motsDe([a.name, a.restrictionName].join(' ')), norm(a.name || ''), requete);
+                const s = String(a.id) === exact ? 50 : score(jetons, motsDe([a.name, a.restrictionName].join(' ')), norm(a.name || ''), requete, null, aParen(a.name));
                 if (s && a.geometry) out.push({ g: 'rda', k: 'rda', label: a.name || t('kRda') + ' ' + a.id, sub: [a.restrictionName, 'ID ' + a.id].filter(Boolean).join(' · '), score: s,
                     cible: cibleCalque(a.geometry, 'restrictedDrivingArea', a, 15), geo: [a.geometry] });
             }
             for (const c of ix.commentaires) {
                 const conv = (c.conversation || []).map(x => x && (x.text || x.body || '')).filter(Boolean);
-                const s = String(c.id) === exact ? 50 : score(jetons, motsDe([c.subject, c.body, ...conv].join(' ')), norm(c.subject || ''), requete);
+                const s = String(c.id) === exact ? 50 : score(jetons, motsDe([c.subject, c.body, ...conv].join(' ')), norm(c.subject || ''), requete, null, aParen(c.subject));
                 if (s && c.geometry) out.push({ g: 'note', k: 'comment', label: c.subject || t('kComment'), sub: String(c.body || '').replace(/\s+/g, ' ').slice(0, 90), extrait: conv.join(' · ').slice(0, 300), score: s,
                     cible: cibleCalque(c.geometry, 'mapComment', c, 18), geo: [c.geometry] });
             }
@@ -2866,10 +2914,13 @@
         const dejaG = lireCache(googleCache, cleG);
         // Google compte distanceMeters depuis l'origine de l'appel : servie depuis un autre point du même
         // carré (jusqu'à 1,4 km), la distance serait fausse — on la retire (audit 0.07 n° 6).
-        if (dejaG) return metres(dejaG.origine, centre) > BOUGE_M ? dejaG.lg.map(x => Object.assign({}, x, { dist: null })) : dejaG.lg;
+        // Entre guillemets, Google reçoit le texte sans eux et seules restent ses suggestions de ce nom exact.
+        const { requete: reqG, jetons } = preparer(q);
+        const exactes = l => jetons.exacts.length ? l.filter(x => jetons.exacts.includes(norm(x.label)) || (jetons.colle && norm(x.label) === reqG)) : l;
+        if (dejaG) return exactes(metres(dejaG.origine, centre) > BOUGE_M ? dejaG.lg.map(x => Object.assign({}, x, { dist: null })) : dejaG.lg);
         if (!jetonGoogle) jetonGoogle = new P.AutocompleteSessionToken();
         const r = await P.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-            input: q, sessionToken: jetonGoogle, language: _lang,
+            input: sansGuillemets(q), sessionToken: jetonGoogle, language: _lang,
             locationBias: { lat: centre[1], lng: centre[0] }, origin: { lat: centre[1], lng: centre[0] },
         });
         const lg = (r.suggestions || []).filter(s => s.placePrediction).map((s, i) => {
@@ -2880,7 +2931,7 @@
                 gp: p.placeId || null, gpLu: true };
         });
         ecrireCache(googleCache, cleG, { origine: centre.slice(), lg });
-        return lg;
+        return exactes(lg);
     }
 
     // ④ Discuss : le forum est sur le même site que WME (www.waze.com/discuss), sa recherche
@@ -2906,7 +2957,7 @@
                 discussAbandon = new AbortController();
                 const signal = discussAbandon.signal;
                 const p = (async () => {
-                    const r = await fetch('/discuss/search.json?q=' + encodeURIComponent(q), { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal });
+                    const r = await fetch('/discuss/search.json?q=' + encodeURIComponent(q.replace(/[“”„«»]/g, '"')), { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal });
                     if (!r.ok) throw new Error('HTTP ' + r.status);
                     return r.json();
                 })();
@@ -3047,7 +3098,7 @@
     async function chercherEvenements(q, filtre, quoi) {
         const veutF = quoi === 'closure' && (filtre === 'all' || filtre === 'closure'), veutU = quoi === 'ur' && (filtre === 'all' || filtre === 'ur');
         if (!veutF && !veutU) return [];
-        const requete = norm(q), jetons = requete.split(' ').filter(Boolean);
+        const { requete, jetons } = preparer(q);
         if (!jetons.length) return [];
         const exact = q.trim(), out = [];
         const [F, U, ix] = await Promise.all([veutF ? lireFermeturesLarges() : null, veutU ? lireUrLarges() : null, lireIndex()]);
@@ -3182,10 +3233,10 @@
             if (filtre === 'venue' && centre && enFranceGrossier(centre) && opts.entreprises) out.note = t('coNoDept');
             return out;
         }
-        const url = API_ENT + '/search?q=' + encodeURIComponent(numero ? brut : q.trim()) + (dep ? '&departement=' + dep : '') + '&per_page=10';
+        const url = API_ENT + '/search?q=' + encodeURIComponent(numero ? brut : sansGuillemets(q)) + (dep ? '&departement=' + dep : '') + '&per_page=10';
         let j = lireCache(entreprisesCache, url);
         if (!j) { j = await gmJson(url); ecrireCache(entreprisesCache, url, j); }
-        const requete = norm(q), jetons = requete.split(' ').filter(Boolean);
+        const { requete, jetons } = preparer(q);
         const out = [];
         for (const r of j.results || []) {
             // Par numéro, un établissement FERMÉ est montré (et dit fermé) : le cacher faisait croire à un
@@ -3199,7 +3250,7 @@
                 const nom = casse(enseigne || r.nom_complet);
                 // Un nom se note comme ailleurs, l'adresse en contexte ; sans aucun mot commun, la société
                 // tombe (audit 0.07 n° 14 : `|| 1` gardait des sociétés trouvées par leurs dirigeants).
-                const s = numero ? 50 : score(jetons, motsDe(nom + ' ' + (r.nom_complet || '')), norm(nom), requete, motsDe(m.adresse || ''));
+                const s = numero ? 50 : score(jetons, motsDe(nom + ' ' + (r.nom_complet || '')), norm(nom), requete, motsDe(m.adresse || ''), aParen(nom));
                 if (!s) continue;
                 out.push({ g: 'company', k: 'company', label: nom, score: s,
                     sub: [enseigne && casse(r.nom_complet) !== nom ? casse(r.nom_complet) : '', casse(m.adresse), 'SIRET ' + groupeSiret(m.siret),
@@ -3314,7 +3365,7 @@
     // rattachement Google et sa case de calque (audit 0.07 n° 2 : il disparaissait, trouvé depuis 40 km).
     function lignesLieuxDistants(lieux, ix, texte) {
         const parId = new Map(ix.lieuxIdx.map(x => [String(x.l.id), x]));
-        const requete = norm(texte), jetons = requete.split(' ').filter(Boolean);
+        const { requete, jetons } = preparer(texte);
         const out = [];
         // Lieux qui contiennent tous les mots, rendus ici OU déjà dans l'index : c'est lui, et non le nombre de
         // lignes, qui dit si le plafond de 10 a pu cacher le bon lieu (vu le 01/11/2026 : la note s'affichait
@@ -3323,12 +3374,12 @@
         for (const l of lieux) {
             if (!coordOk(l.lat, l.lon)) continue;
             // La ville compte comme contexte (« mairie ganges »), comme pour les voies.
-            const s = score(jetons, motsDe(l.nom), norm(l.nom), requete, motsDe(l.ville));
+            const s = score(jetons, motsDe(l.nom), norm(l.nom), requete, motsDe(l.ville), aParen(l.nom));
             if (!s) continue;
             out.trouves++;
             const x = parId.get(l.id);
             if (x) {
-                if (!score(jetons, x.mots, x.plein, requete)) out.push(ligneLieu(x, s, jetons));
+                if (!score(jetons, x.mots, x.plein, requete, null, x.paren)) out.push(ligneLieu(x, s, jetons));
                 continue;
             }
             const rue = l.rue ? (l.numero ? l.numero + ' ' + l.rue : l.rue) : '';
@@ -3357,7 +3408,7 @@
                 r = await fetch(descartes() + '/grpc/com.waze.mapeditor.web.api.MapEditorWebServer/searchLocations', {
                     method: 'POST', credentials: 'same-origin', signal: ctl.signal,
                     headers: { 'content-type': 'application/grpc-web-text', accept: 'application/grpc-web-text', 'x-grpc-web': '1' },
-                    body: grpcRequeteRecherche(texte, centre[0], centre[1]),
+                    body: grpcRequeteRecherche(sansGuillemets(texte), centre[0], centre[1]),
                 });
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 corps = await r.text();
@@ -3387,7 +3438,7 @@
     // vingt éditeurs à chaque recherche). Un éditeur déjà à l'écran n'est pas répété.
     const editeursCache = new Map();
     async function chercherEditeursWaze(q, filtre) {
-        const arobase = q.startsWith('@'), nom = (arobase ? q.slice(1) : q).trim();
+        const arobase = q.startsWith('@'), nom = sansGuillemets(arobase ? q.slice(1) : q);
         const liste = filtre === 'editor' || arobase;
         if ((filtre !== 'all' && filtre !== 'editor') || nom.length < 2 || /\s/.test(nom) || (!liste && nom.length < 3)) return [];
         let j = lireCache(editeursCache, nom.toLowerCase());
@@ -3436,7 +3487,7 @@
             const cle = q + '|' + (bbox || 'monde');
             const deja = lireCache(mteCache, cle);
             if (deja) return deja;
-            const r = await fetch(descartes() + '/app/v1/Features/MajorTrafficEvents?' + (bbox ? 'bbox=' + encodeURIComponent(bbox) + '&' : '') + 'name=' + encodeURIComponent(q) + '&pageSize=480', { credentials: 'same-origin' });
+            const r = await fetch(descartes() + '/app/v1/Features/MajorTrafficEvents?' + (bbox ? 'bbox=' + encodeURIComponent(bbox) + '&' : '') + 'name=' + encodeURIComponent(sansGuillemets(q)) + '&pageSize=480', { credentials: 'same-origin' });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             const j = await r.json();
             const l = (j.majorTrafficEvents && j.majorTrafficEvents.objects) || [];
@@ -3449,10 +3500,10 @@
         const vus = new Set(), locaux = new Set(proches.map(m => m.id));
         const l = [...proches, ...monde].filter(m => !vus.has(m.id) && vus.add(m.id));
         const maintenant = Date.now();
-        const requete = norm(q), jetons = requete.split(' ').filter(Boolean);
+        const { requete, jetons } = preparer(q);
         // Le serveur rend aussi des MTE qui n'ont qu'une partie des mots (« Adidas Split » pour
         // « 10k adidas paris », mesuré) : on garde ceux qui les ont TOUS, notés comme le reste.
-        return l.map(m => ({ m, s: score(jetons, motsDe([nomMte(m), m.uniqueName, ...(m.names || []).map(x => x.value)].join(' ')), norm(nomMte(m)), requete) }))
+        return l.map(m => ({ m, s: score(jetons, motsDe([nomMte(m), m.uniqueName, ...(m.names || []).map(x => x.value)].join(' ')), norm(nomMte(m)), requete, null, aParen(nomMte(m))) }))
             .filter(x => x.s).map(({ m, s: sc }) => {
             const fin = Date.parse(String(m.endDate || '').replace(' ', 'T'));
             const desc = (m.descriptions || []).find(x => x.locale && x.locale.slice(0, 2) === _lang.slice(0, 2)) || (m.descriptions || [])[0];
@@ -4170,6 +4221,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
 
     // Classement : distance et présence à l'écran départagent des correspondances de même force,
     // jamais une correspondance plus faible ne passe devant une plus forte.
+    // Le rang d'une ligne (pur, au banc) : la force de la correspondance d'abord ; être à l'écran (3) et
+    // la proximité (2 au plus) ne départagent que des forces voisines.
+    const rangDe = (score, vue, dist) => score * 10 + (vue ? 3 : 0) + (dist != null ? 2 * Math.exp(-dist / 5000) : 0);
     let derniers = null, fige = null;
     function afficher(res, centre, vue, q, garderActif) {
         const jetons = norm(q.replace(/^[@]|^[gd]:\s*/i, '')).split(' ').filter(Boolean);
@@ -4186,7 +4240,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
             const pAff = p || (r.ptAff || null);
             r.distAff = pAff ? metres(ici, pAff) : bouge ? null : r.dist;
             r.vue = !!(p && vue && dansEmprise(p, vue));
-            r.rang = r.score * 10 + (r.vue ? 3 : 0) + (r.dist != null ? 2 * Math.exp(-r.dist / 5000) : 0);
+            r.rang = rangDe(r.score, r.vue, r.dist);
         }
         const parGroupe = new Map();
         for (const r of res) (parGroupe.get(r.g) || parGroupe.set(r.g, []).get(r.g)).push(r);
