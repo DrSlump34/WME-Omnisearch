@@ -9,7 +9,7 @@
 // @name:he      WME Omnisearch
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNCcgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0Jz48Y2lyY2xlIGN4PScxMCcgY3k9JzEwJyByPSc2LjcnIGZpbGw9J25vbmUnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPScyLjYnLz48cGF0aCBkPSdNMTUuMiAxNS4yIEwyMC42IDIwLjYnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPSczLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMCA1LjYgTDExLjEgOC45IEwxNC40IDEwIEwxMS4xIDExLjEgTDEwIDE0LjQgTDguOSAxMS4xIEw1LjYgMTAgTDguOSA4LjkgWicgZmlsbD0nI2ZiOGMwMCcvPjwvc3ZnPg==
 // @namespace    https://github.com/DrSlump34
-// @version      0.10.01
+// @version      0.11.00
 // @description  Search everything from one box (Ctrl+K): streets, house numbers, Waze places, cities, editors, any object by its ID (segment, node, place, update request, camera…), WME permalinks, links from other maps, coordinates (decimal, DMS, Lambert 93, Plus Codes) and Google places.
 // @description:fr Tout chercher depuis un seul champ (Ctrl+K) : voies, numéros, lieux Waze, villes, éditeurs, tout objet par son ID (segment, nœud, lieu, UR, radar…), permaliens WME, liens d'autres cartes, coordonnées (décimales, DMS, Lambert 93, Plus Codes) et lieux Google.
 // @description:de Alles aus einem Feld suchen (Strg+K): Straßen, Hausnummern, Waze-Orte, Städte, Editoren, jedes Objekt per ID (Segment, Knoten, Ort, Update Request, Blitzer…), WME-Permalinks, Links anderer Karten, Koordinaten (dezimal, GMS, Lambert 93, Plus Codes) und Google-Orte.
@@ -2142,9 +2142,23 @@
     // Un lieu dont on ignore la sorte (permalien, ID localisé) : les lieux ordinaires d'abord, puis,
     // si la sélection échoue, les résidentiels et les parkings.
     const REPLI_LIEU = ['item_residential_places', 'item_parking_places'];
-    function allumerCalques(ids) {
+    // 0.11.00 — le SDK d'abord : LayerSwitcher.setWMELayerVisibility (SDK 2.383, WME v2.385) coche la case ET fait charger
+    // (mesuré le 16/12/2026 : lieux 0 → 205, notes 0 → 6 en 1,5 s). Correspondances relevées dans WME ce jour-là ; les autres
+    // cases (lieux résidentiels, parkings, chaque sorte de zone, zones à accès restreint, demandes de mise à jour : `updateRequests`
+    // ne coche pas la case du suivi des problèmes) gardent le clic, qui reste aussi le secours si le SDK refuse.
+    const CALQUES_SDK = { group_places: 'places', item_venues: 'venues', item_map_comments: 'mapComments', group_permanent_hazards: 'permanentHazards' };
+    async function allumerCalques(ids) {
         let n = 0;
         for (const id of ids || []) {
+            const nom = CALQUES_SDK[id];
+            if (nom) {
+                try {
+                    if ((await sdk.LayerSwitcher.getWMELayerVisibility({ layerName: nom })) === true) continue;
+                    await sdk.LayerSwitcher.setWMELayerVisibility({ layerName: nom, isVisible: true });
+                    n++;
+                    continue;
+                } catch (err) { /* SDK plus ancien : la case */ }
+            }
             const e = document.getElementById('layer-switcher-' + id);
             if (e && !e.checked) { e.click(); n++; }
             else if (!e) logUneFois('case-' + id, 'case de calque introuvable : layer-switcher-' + id);
@@ -2483,7 +2497,7 @@
         let choisi = !sel;
         try {
             // Calque éteint : la case cochée, WME charge l'objet, et `selectionner` attend qu'il arrive.
-            if (sel && c.calques && allumerCalques(c.calques)) invaliderIndex();
+            if (sel && c.calques && await allumerCalques(c.calques)) invaliderIndex();
             const deja = sel ? (await presents(sel)) || [] : [];
             if (arrete()) return false;
             if (deja.length && await poserSelection(sel, deja)) {
@@ -2502,7 +2516,7 @@
                         choisi = await selectionner(sel, arrete);
                         // Un lieu dont on ne connaît pas la sorte (permalien, historique) : on n'allume les
                         // calques des lieux résidentiels et des parkings qu'en second recours.
-                        if (!choisi && !arrete() && c.repli && allumerCalques(c.repli)) { invaliderIndex(); choisi = await selectionner(sel, arrete); }
+                        if (!choisi && !arrete() && c.repli && await allumerCalques(c.repli)) { invaliderIndex(); choisi = await selectionner(sel, arrete); }
                     } finally { if (!arrete()) navEnCours = false; }
                     if (arrete()) return false;
                     if (choisi) { await miseEnPage(); if (arrete()) return false; await poserCentre(lon, lat, await zoomCible()); }
@@ -3621,7 +3635,7 @@
     font: 600 11px 'Rubik','Open Sans',sans-serif; line-height: 22px; white-space: nowrap;
 }
 .wos-filtre:hover { background: var(--wos-bg); }
-.wos-filtre[aria-pressed="true"] { background: var(--wos-blue-btn); border-color: var(--wos-blue-btn); color: #fff; }
+.wos-filtre[aria-pressed="true"] { background: #e3f2fd; border-color: #1565c0; color: #1565c0; }
 .wos-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 0; overscroll-behavior: contain; }
 /* La palette est une colonne de hauteur bornée : sans flex-shrink:0, une longue liste comprimait
    la rangée des filtres (40 px à vide, 18 px mesurés avec « rue » en Voies) et rognait ses boutons. */
