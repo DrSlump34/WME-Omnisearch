@@ -9,7 +9,7 @@
 // @name:he      WME Omnisearch
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNCcgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0Jz48Y2lyY2xlIGN4PScxMCcgY3k9JzEwJyByPSc2LjcnIGZpbGw9J25vbmUnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPScyLjYnLz48cGF0aCBkPSdNMTUuMiAxNS4yIEwyMC42IDIwLjYnIHN0cm9rZT0nIzYwN2Q4Yicgc3Ryb2tlLXdpZHRoPSczLjInIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMCA1LjYgTDExLjEgOC45IEwxNC40IDEwIEwxMS4xIDExLjEgTDEwIDE0LjQgTDguOSAxMS4xIEw1LjYgMTAgTDguOSA4LjkgWicgZmlsbD0nI2ZiOGMwMCcvPjwvc3ZnPg==
 // @namespace    https://github.com/DrSlump34
-// @version      0.11.00
+// @version      0.13.02
 // @description  Search everything from one box (Ctrl+K): streets, house numbers, Waze places, cities, editors, any object by its ID (segment, node, place, update request, camera…), WME permalinks, links from other maps, coordinates (decimal, DMS, Lambert 93, Plus Codes) and Google places.
 // @description:fr Tout chercher depuis un seul champ (Ctrl+K) : voies, numéros, lieux Waze, villes, éditeurs, tout objet par son ID (segment, nœud, lieu, UR, radar…), permaliens WME, liens d'autres cartes, coordonnées (décimales, DMS, Lambert 93, Plus Codes) et lieux Google.
 // @description:de Alles aus einem Feld suchen (Strg+K): Straßen, Hausnummern, Waze-Orte, Städte, Editoren, jedes Objekt per ID (Segment, Knoten, Ort, Update Request, Blitzer…), WME-Permalinks, Links anderer Karten, Koordinaten (dezimal, GMS, Lambert 93, Plus Codes) und Google-Orte.
@@ -38,7 +38,12 @@
 // @grant        unsafeWindow
 // @connect      update.greasyfork.org
 // @connect      raw.githubusercontent.com
-// @connect      recherche-entreprises.api.gouv.fr
+// @connect      data.geopf.fr
+// @connect      ws.geonorge.no
+// @connect      geo.api.vlaanderen.be
+// @connect      www.map.gov.hk
+// @connect      gaia.inegi.org.mx
+// @connect      servicodados.ibge.gov.br
 // @run-at       document-idle
 // ==/UserScript==
 
@@ -46,13 +51,14 @@
  *  permalien, ni des coordonnées, ni un lien Google Maps, ni les lieux Google. Ce script ouvre une
  *  palette (Ctrl+K, ou /) qui comprend tout cela d'un seul champ.
  *
- *  Quatre sources, dans cet ordre :
+ *  Cinq sources, dans cet ordre :
  *   ① ce qui est TAPÉ : permaliens, liens d'autres cartes, coordonnées, Plus Codes, ID — sans réseau ;
  *   ② ce que WME a CHARGÉ : voies (et noms alternatifs), numéros, lieux, villes, zones, éditeurs ;
  *   ③ les services de l'ÉDITEUR lui-même (même site, session de l'éditeur) : lieux Waze par leur nom,
  *      objets par leur ID, fermetures, UR et MTE, historique, sujets Discuss ;
- *   ④ Google Places, par la bibliothèque que WME charge déjà (aucune clé), et, en France si l'éditeur
- *      l'allume, l'API Recherche d'entreprises de l'État.
+ *   ④ Google Places, par la bibliothèque que WME charge déjà (aucune clé) ;
+ *   ⑤ si l'éditeur les allume, les sources OFFICIELLES accréditées par Waze du pays de la carte (France,
+ *      Norvège, Flandre, Hong Kong, Mexique, Brésil), en affichage seulement.
  *
  *  Un ID se demande au service gRPC de l'éditeur, celui dont WME se sert pour lire ses objets
  *  (`batchGetMapFeatures`, `getMapUpdateRequest`, mesuré le 18/11/2026) : segment, nœud, lieu, carrefour
@@ -113,11 +119,10 @@
         '<path d="M10 5.6 L11.1 8.9 L14.4 10 L11.1 11.1 L10 14.4 L8.9 11.1 L5.6 10 L8.9 8.9 Z" fill="#fb8c00"/></svg>';
 
     let sdk = null;
-    // 0.07.07 — `entreprises` faux par défaut : cette source reçoit la position de la carte (à 1 km près), et
-    // la doctrine France (§ 3.1) veut qu'un envoi vers un tiers reste coupé tant que l'éditeur ne l'a pas
-    // activé lui-même. Google et la recherche de Discuss restent allumés : le premier est la bibliothèque
-    // que WME charge et interroge déjà, la seconde est le forum de Waze.
-    let opts = { google: true, discuss: true, entreprises: false, slash: true, bouton: true, fermer: false };
+    // `officiel` faux par défaut : la doctrine France (§ 3.1) veut qu'un envoi vers un tiers reste coupé tant que
+    // l'éditeur ne l'a pas activé lui-même. Google et la recherche de Discuss restent allumés : le premier est la
+    // bibliothèque que WME charge et interroge déjà, la seconde est le forum de Waze.
+    let opts = { google: true, discuss: true, officiel: false, slash: true, bouton: true, fermer: false };
 
     const log = m => console.log('[WOS] ' + m);
     const dejaDit = new Set();
@@ -140,11 +145,11 @@
             optBtn: 'Button next to the WME search box',
             sbHelp: 'Help',
             hTypeT: 'What you can type',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>A street, a place, a city: words in any order, accents optional, <i>st</i> = <i>street</i> or <i>saint</i>, <i>dr</i> = <i>drive</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>"Le Tampon"</td><td>Between quotes (straight or curly): only names that are exactly this, not “Le Tampon (Trois-Mares)”. Without quotes, a name with a part in brackets comes after the same name without one; type the bracket to search it too.</td></tr><tr><td>12 rue clapies</td><td>A house number on a loaded street.</td></tr><tr><td>62324199</td><td>A segment, node, zone, restricted area or map comment ID; several segments separated by commas.</td></tr><tr><td>123.456.789</td><td>A place ID.</td></tr><tr><td>@pseudo</td><td>An editor, and everything they touched on screen.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinates: decimal, DMS (43°36\'38"N), Lambert 93 (770100 6279300) or Plus Code.</td></tr><tr><td>https://…</td><td>A WME permalink, or a link from Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>A SIREN or SIRET (French companies), found anywhere.</td></tr><tr><td>g: bakery</td><td>Google places only.</td></tr><tr><td>d: closures</td><td>Discuss topics only.</td></tr><tr><td>works</td><td>Closures within about {N}\u00a0km, update requests around the map, MTE by name anywhere (past ones too); zones and cameras, restricted areas, map comments and turn guidance on screen.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>A street, a place, a city: words in any order, accents optional, <i>st</i> = <i>street</i> or <i>saint</i>, <i>dr</i> = <i>drive</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>"Le Tampon"</td><td>Between quotes (straight or curly): only names that are exactly this, not “Le Tampon (Trois-Mares)”. Without quotes, a name with a part in brackets comes after the same name without one; type the bracket to search it too.</td></tr><tr><td>12 rue clapies</td><td>A house number on a loaded street.</td></tr><tr><td>62324199</td><td>A segment, node, zone, restricted area or map comment ID; several segments separated by commas.</td></tr><tr><td>123.456.789</td><td>A place ID.</td></tr><tr><td>@pseudo</td><td>An editor, and everything they touched on screen.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinates: decimal, DMS (43°36\'38"N), Lambert 93 (770100 6279300) or Plus Code.</td></tr><tr><td>https://…</td><td>A WME permalink, or a link from Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>g: bakery</td><td>Google places only.</td></tr><tr><td>d: closures</td><td>Discuss topics only.</td></tr><tr><td>works</td><td>Closures within about {N}\u00a0km, update requests around the map, MTE by name anywhere (past ones too); zones and cameras, restricted areas, map comments and turn guidance on screen.</td></tr></table>',
             hKeysT: 'Keyboard',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through the results; the map shows the one you are on.</td></tr><tr><td><kbd>Enter</kbd></td><td>Go there and select it.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copy its permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Open it in a new tab.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Open the Google Maps place of a Waze place linked to Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Next filter (streets, places…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Close.</td></tr></table>',
             hSrcT: 'Where the results come from',
-            hSrcB: '<p>Streets, numbers, places and cities come from what WME has <b>loaded</b>: the area on screen and a little around it. Move or zoom out to search further. Waze places are also found by name anywhere, through the search service of WME itself (same site, your own access).</p><p>Any map object is also found by its <b>ID</b>, anywhere: segment, node, place, junction box, restricted area, map comment, camera or other hazard, update request (UR). The ID goes to the editor service of WME itself (same site, your own access), the one WME uses to read its objects. If that service does not know the ID, its <b>history</b> often gives a position, and the object is then looked for in the map around that point.</p><p>Google places come from the Google library already loaded by WME. In France, if the option is on, what you type and the position of the map (to within 1 km) go to the State “Recherche d’entreprises” API. Once a day, the script asks GreasyFork for the published version; at start-up, it reads the minimum version on GitHub.</p><p>Discuss topics come from the Waze forum, on the same site as WME, with your own access.</p>',
+            hSrcB: '<p>Streets, numbers, places and cities come from what WME has <b>loaded</b>: the area on screen and a little around it. Move or zoom out to search further. Waze places are also found by name anywhere, through the search service of WME itself (same site, your own access).</p><p>Any map object is also found by its <b>ID</b>, anywhere: segment, node, place, junction box, restricted area, map comment, camera or other hazard, update request (UR). The ID goes to the editor service of WME itself (same site, your own access), the one WME uses to read its objects. If that service does not know the ID, its <b>history</b> often gives a position, and the object is then looked for in the map around that point.</p><p>Google places come from the Google library already loaded by WME. Once a day, the script asks GreasyFork for the published version; at start-up, it reads the minimum version on GitHub.</p><p>Discuss topics come from the Waze forum, on the same site as WME, with your own access.</p>',
             hSafeB: 'The script never changes the map: it moves the view, selects and, when needed, turns on the layer of the chosen object; nothing more.',
             btnTip: 'Search everything',
             phInput: 'Streets, places, numbers, IDs, links, coordinates…',
@@ -204,9 +209,23 @@
             copied: 'Permalink copied',
             copyFail: 'Could not copy the permalink',
             googleErr: 'Google did not answer.',
-            gCompany: 'Companies (France)',
-            optCompanies: 'French companies',
-            optCompaniesHint: 'In France only: the State “Recherche d’entreprises” API (Sirene data), searched in the département of the map; a SIRET or SIREN is found anywhere. What you type and the position of the map (to within 1 km) are sent to it.',
+            fOfficial: 'Official',
+            gOfficial: 'Official sources',
+            optOfficial: 'Official sources of the country',
+            optOfficialHint: 'Data sources accredited by Waze, for the country of the map: France (addresses, communes, places, road reference points), Norway (place names), Flanders (addresses), Hong Kong, Mexico and Brazil (localities). What you type is sent to the public service of that country; in France, the position of the map (to within 1 km) and the name of its city too.',
+            noResOfficial: 'The official service of this country finds nothing.',
+            offNoCountry: 'No official source here: only in France, Norway, Flanders, Hong Kong, Mexico and Brazil.',
+            offAccents: 'INEGI wants the exact spelling, accents included.',
+            offShort: 'Type at least 3 characters; for a number alone, 5 digits (postcode or INSEE code).',
+            offFlanders: 'In Belgium, the official source covers Flanders only.',
+            offHk: 'Nothing found, or the Hong Kong service is down: it answers the same way in both cases.',
+            offNoNumber: n => 'no. ' + n + ' not in the BAN',
+            offPrPlus: n => 'the point shown is the PR itself, + ' + n + ' m still to go',
+            offPrUp: 'increasing PR direction',
+            offPrDown: 'decreasing PR direction',
+            offPostcode: c => 'postcode ' + c,
+            hTypePr: '<tr><td>A9 PR 100</td><td>A road reference point in France, by road and PR number (official sources turned on). A five-digit INSEE code or postcode gives the communes.</td></tr>',
+            hSrcOff: 'Official sources, if turned on, are those Waze accredits, read live: BAN, ADMIN EXPRESS and BD TOPO (IGN, Licence Ouverte 2.0) in France, SSR place names (©Kartverket, CC BY) in Norway, AGIV (Free Open Data Licence Flanders 1.2), HKSAR Government and DATA.GOV.HK, INEGI in Mexico, IBGE in Brazil. They are shown to help you find a place, never copied to the map. Among these services, only the one of the country of the map receives what you type.',
             gmapOpen: 'Open its Google Maps place (Alt+Enter)',
             gmapNone: 'This result is not linked to a Google place.',
             gmapUnknown: 'Google link unknown until the place is loaded: press Enter to go there, then Alt+Enter.',
@@ -215,8 +234,6 @@
             srcTimeout: 'no answer',
             srArrived: 'Arrived: object selected.',
             urNoComments: 'UR conversations could not be read: a search on their text may miss some.',
-            coNoDept: 'Companies: the département of the map is not found here (coast, lake…): move the map slightly.',
-            coClosed: 'closed',
             edNoObj: 'Nothing of theirs on screen · opens their profile',
             edTryProfile: 'Open the profile with exactly this name',
             hEdAll: 'Editors with nothing on screen are found too (the Waze forum accounts): by the beginning of their name after @ or in the Editors filter, by their exact name in “All”. Their name opens their profile.',
@@ -330,11 +347,11 @@
             optBtn: 'Bouton à côté de la recherche de WME',
             sbHelp: 'Aide',
             hTypeT: 'Ce qu\'on peut taper',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>Une voie, un lieu, une ville\u00a0: mots dans n\'importe quel ordre, accents facultatifs, <i>st</i> = <i>saint</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre guillemets (droits ou typographiques)\u00a0: seuls les noms qui sont exactement celui-là, pas «\u00a0Le Tampon (Trois-Mares)\u00a0». Sans guillemets, un nom qui a une partie entre parenthèses passe après le même nom sans\u00a0; tapez la parenthèse pour la chercher aussi.</td></tr><tr><td>12 rue clapies</td><td>Un numéro sur une voie chargée.</td></tr><tr><td>62324199</td><td>Un ID de segment, de nœud, de zone, de zone réglementée ou de commentaire de carte\u00a0; plusieurs segments, séparés par des virgules.</td></tr><tr><td>123.456.789</td><td>Un ID de lieu.</td></tr><tr><td>@pseudo</td><td>Un éditeur, et tout ce qu\'il a touché à l\'écran.</td></tr><tr><td>43.6107, 3.8767</td><td>Des coordonnées\u00a0: décimales, DMS (43°36\'38"N), Lambert 93 (770100 6279300) ou Plus Code.</td></tr><tr><td>https://…</td><td>Un permalien WME, ou un lien Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN ou un SIRET (entreprises françaises), trouvé partout.</td></tr><tr><td>g: boulangerie</td><td>Les lieux Google seulement.</td></tr><tr><td>d: fermetures</td><td>Les sujets Discuss seulement.</td></tr><tr><td>travaux</td><td>Fermetures dans un rayon d\'environ {N}\u00a0km, UR autour de la carte, MTE par leur nom partout (passés compris)\u00a0; zones et radars, zones réglementées, notes de carte et guidage des virages à l\'écran.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rue Clapies</td><td>Une voie, un lieu, une ville\u00a0: mots dans n\'importe quel ordre, accents facultatifs, <i>st</i> = <i>saint</i>, <i>av</i> = <i>avenue</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre guillemets (droits ou typographiques)\u00a0: seuls les noms qui sont exactement celui-là, pas «\u00a0Le Tampon (Trois-Mares)\u00a0». Sans guillemets, un nom qui a une partie entre parenthèses passe après le même nom sans\u00a0; tapez la parenthèse pour la chercher aussi.</td></tr><tr><td>12 rue clapies</td><td>Un numéro sur une voie chargée.</td></tr><tr><td>62324199</td><td>Un ID de segment, de nœud, de zone, de zone réglementée ou de commentaire de carte\u00a0; plusieurs segments, séparés par des virgules.</td></tr><tr><td>123.456.789</td><td>Un ID de lieu.</td></tr><tr><td>@pseudo</td><td>Un éditeur, et tout ce qu\'il a touché à l\'écran.</td></tr><tr><td>43.6107, 3.8767</td><td>Des coordonnées\u00a0: décimales, DMS (43°36\'38"N), Lambert 93 (770100 6279300) ou Plus Code.</td></tr><tr><td>https://…</td><td>Un permalien WME, ou un lien Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>g: boulangerie</td><td>Les lieux Google seulement.</td></tr><tr><td>d: fermetures</td><td>Les sujets Discuss seulement.</td></tr><tr><td>travaux</td><td>Fermetures dans un rayon d\'environ {N}\u00a0km, UR autour de la carte, MTE par leur nom partout (passés compris)\u00a0; zones et radars, zones réglementées, notes de carte et guidage des virages à l\'écran.</td></tr></table>',
             hKeysT: 'Clavier',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Parcourir les résultats\u00a0; la carte montre celui où vous êtes.</td></tr><tr><td><kbd>Entrée</kbd></td><td>Y aller et le sélectionner.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Entrée</kbd></td><td>Copier son permalien.</td></tr><tr><td><kbd>Maj</kbd> <kbd>Entrée</kbd></td><td>L\'ouvrir dans un nouvel onglet.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Entrée</kbd></td><td>Ouvrir la fiche Google Maps d\'un lieu Waze rattaché à Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtre suivant (voies, lieux…).</td></tr><tr><td><kbd>Échap</kbd></td><td>Fermer.</td></tr></table>',
             hSrcT: 'D\'où viennent les résultats',
-            hSrcB: '<p>Voies, numéros, lieux et villes viennent de ce que WME a <b>chargé</b>\u00a0: la zone à l\'écran et un peu autour. Déplacez la carte ou dézoomez pour chercher plus loin. Les lieux Waze se trouvent aussi par leur nom partout, par le service de recherche de WME lui-même (même site, vos propres accès).</p><p>Tout objet de la carte se trouve aussi par son <b>ID</b>, n\'importe où\u00a0: segment, nœud, lieu, carrefour complexe, zone réglementée, commentaire de carte, radar ou autre zone, demande de mise à jour (UR). L\'ID part au service de l\'éditeur de WME lui-même (même site, vos propres accès), celui dont WME se sert pour lire ses objets. Si ce service ne connaît pas l\'ID, son <b>historique</b> donne souvent une position, et l\'objet est alors cherché dans la carte autour de ce point.</p><p>Les lieux Google viennent de la bibliothèque Google déjà chargée par WME. En France, si l\'option est allumée, la saisie et la position de la carte (à 1\u00a0km près) vont à l\'API Recherche d\'entreprises de l\'État. Une fois par jour, le script demande à GreasyFork la version publiée\u00a0; au démarrage, il lit la version minimale sur GitHub.</p><p>Les sujets Discuss viennent du forum de Waze, sur le même site que WME, avec vos propres accès.</p>',
+            hSrcB: '<p>Voies, numéros, lieux et villes viennent de ce que WME a <b>chargé</b>\u00a0: la zone à l\'écran et un peu autour. Déplacez la carte ou dézoomez pour chercher plus loin. Les lieux Waze se trouvent aussi par leur nom partout, par le service de recherche de WME lui-même (même site, vos propres accès).</p><p>Tout objet de la carte se trouve aussi par son <b>ID</b>, n\'importe où\u00a0: segment, nœud, lieu, carrefour complexe, zone réglementée, commentaire de carte, radar ou autre zone, demande de mise à jour (UR). L\'ID part au service de l\'éditeur de WME lui-même (même site, vos propres accès), celui dont WME se sert pour lire ses objets. Si ce service ne connaît pas l\'ID, son <b>historique</b> donne souvent une position, et l\'objet est alors cherché dans la carte autour de ce point.</p><p>Les lieux Google viennent de la bibliothèque Google déjà chargée par WME. Une fois par jour, le script demande à GreasyFork la version publiée\u00a0; au démarrage, il lit la version minimale sur GitHub.</p><p>Les sujets Discuss viennent du forum de Waze, sur le même site que WME, avec vos propres accès.</p>',
             hSafeB: 'Le script ne modifie jamais la carte\u00a0: il déplace la vue, sélectionne et, au besoin, allume le calque de l\'objet choisi\u00a0; rien d\'autre.',
             btnTip: 'Tout chercher',
             phInput: 'Voies, lieux, numéros, ID, liens, coordonnées…',
@@ -394,9 +411,23 @@
             copied: 'Permalien copié',
             copyFail: 'Impossible de copier le permalien',
             googleErr: 'Google n\'a pas répondu.',
-            gCompany: 'Entreprises (France)',
-            optCompanies: 'Entreprises françaises',
-            optCompaniesHint: 'En France seulement\u00a0: l\'API Recherche d\'entreprises de l\'État (données Sirene), dans le département de la carte\u00a0; un SIRET ou un SIREN se trouve partout. La saisie et la position de la carte (à 1\u00a0km près) lui sont envoyées.',
+            fOfficial: 'Officiel',
+            gOfficial: 'Sources officielles',
+            optOfficial: 'Sources officielles du pays',
+            optOfficialHint: 'Les sources accréditées par Waze, pour le pays de la carte\u00a0: France (adresses, communes, lieux, points de repère routiers), Norvège (noms de lieux), Flandre (adresses), Hong Kong, Mexique et Brésil (localités). La saisie est envoyée au service public de ce pays\u00a0; en France, la position de la carte (à 1\u00a0km près) et le nom de sa ville aussi.',
+            noResOfficial: 'Le service officiel de ce pays ne trouve rien.',
+            offNoCountry: 'Pas de source officielle ici\u00a0: seulement en France, en Norvège, en Flandre, à Hong Kong, au Mexique et au Brésil.',
+            offAccents: 'L’INEGI veut l’orthographe exacte, accents compris.',
+            offShort: 'Il faut au moins 3 caractères\u00a0; pour un nombre seul, 5 chiffres (code postal ou INSEE).',
+            offFlanders: 'En Belgique, la source officielle ne couvre que la Flandre.',
+            offHk: 'Rien trouvé, ou service de Hong Kong en panne\u00a0: il répond pareil dans les deux cas.',
+            offNoNumber: n => 'n°\u00a0' + n + ' absent de la BAN',
+            offPrPlus: n => 'le point montré est le PR lui-même, + ' + n + ' m restent à parcourir',
+            offPrUp: 'sens des PR croissants',
+            offPrDown: 'sens des PR décroissants',
+            offPostcode: c => 'code postal ' + c,
+            hTypePr: '<tr><td>A9 PR 100</td><td>Un point de repère routier en France, par la route et le numéro de PR (sources officielles allumées). Un code INSEE ou un code postal à cinq chiffres donne les communes.</td></tr>',
+            hSrcOff: 'Les sources officielles, si elles sont allumées, sont celles que Waze accrédite, lues en direct\u00a0: BAN, ADMIN EXPRESS et BD TOPO (IGN, Licence Ouverte 2.0) en France, noms de lieux SSR (©Kartverket, CC BY) en Norvège, AGIV (Free Open Data Licence Flanders 1.2), gouvernement de Hong Kong et DATA.GOV.HK, INEGI au Mexique, IBGE au Brésil. Elles s’affichent pour trouver un endroit, jamais pour être recopiées dans la carte. Parmi ces services, seul celui du pays de la carte reçoit la saisie.',
             gmapOpen: 'Voir sa fiche Google Maps (Alt+Entrée)',
             gmapNone: 'Ce résultat n\'est rattaché à aucun lieu Google.',
             gmapUnknown: 'Rattachement Google inconnu tant que le lieu n\'est pas chargé\u00a0: Entrée pour y aller, puis Alt+Entrée.',
@@ -405,8 +436,6 @@
             srcTimeout: 'pas de réponse',
             srArrived: 'Arrivé\u00a0: objet sélectionné.',
             urNoComments: 'Les conversations des UR n\'ont pas pu être lues\u00a0: une recherche sur leur texte peut en manquer.',
-            coNoDept: 'Entreprises\u00a0: département de la carte introuvable ici (littoral, étang…)\u00a0: déplacez un peu la carte.',
-            coClosed: 'fermé',
             edNoObj: 'Rien de lui à l\'écran · ouvre son profil',
             edTryProfile: 'Ouvrir le profil de ce pseudo exact',
             hEdAll: 'Les éditeurs qui n\'ont rien à l\'écran sont trouvés aussi (les comptes du forum de Waze)\u00a0: par le début de leur pseudo après @ ou dans le filtre Éditeurs, par leur pseudo exact dans «\u00a0Tout\u00a0». Leur nom ouvre leur profil.',
@@ -520,11 +549,11 @@
             optBtn: 'Schaltfläche neben der WME-Suche',
             sbHelp: 'Hilfe',
             hTypeT: 'Was man eingeben kann',
-            hTypeB: '<table class="wos-help-table"><tr><td>Hauptstraße</td><td>Eine Straße, ein Ort, eine Stadt: Wörter in beliebiger Reihenfolge, Akzente optional, <i>str</i> = <i>straße</i>…</td></tr><tr><td>"Le Tampon"</td><td>In Anführungszeichen (gerade oder typografisch): nur Namen, die genau so lauten, nicht „Le Tampon (Trois-Mares)“. Ohne Anführungszeichen kommt ein Name mit einem Teil in Klammern nach demselben Namen ohne; tippen Sie die Klammer, um sie mitzusuchen.</td></tr><tr><td>12 hauptstraße</td><td>Eine Hausnummer an einer geladenen Straße.</td></tr><tr><td>62324199</td><td>Eine Segment-, Knoten-, Zonen-, Beschränkte-Zonen- oder Kartenkommentar-ID; mehrere Segmente durch Kommas getrennt.</td></tr><tr><td>123.456.789</td><td>Eine Orts-ID.</td></tr><tr><td>@name</td><td>Ein Editor und alles, was er auf dem Bildschirm bearbeitet hat.</td></tr><tr><td>43.6107, 3.8767</td><td>Koordinaten: dezimal, GMS (43°36\'38"N), Lambert 93 oder Plus Code.</td></tr><tr><td>https://…</td><td>Ein WME-Permalink oder ein Link von Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Eine SIREN oder SIRET (französische Unternehmen), überall gefunden.</td></tr><tr><td>g: bäckerei</td><td>Nur Google-Orte.</td></tr><tr><td>d: sperrung</td><td>Nur Discuss-Themen.</td></tr><tr><td>baustelle</td><td>Sperrungen im Umkreis von etwa {N}\u00a0km, Update Requests rund um die Karte, MTE nach Namen überall (auch vergangene); Zonen und Blitzer, beschränkte Zonen, Kartenkommentare und Abbiegehinweise auf dem Bildschirm.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Hauptstraße</td><td>Eine Straße, ein Ort, eine Stadt: Wörter in beliebiger Reihenfolge, Akzente optional, <i>str</i> = <i>straße</i>…</td></tr><tr><td>"Le Tampon"</td><td>In Anführungszeichen (gerade oder typografisch): nur Namen, die genau so lauten, nicht „Le Tampon (Trois-Mares)“. Ohne Anführungszeichen kommt ein Name mit einem Teil in Klammern nach demselben Namen ohne; tippen Sie die Klammer, um sie mitzusuchen.</td></tr><tr><td>12 hauptstraße</td><td>Eine Hausnummer an einer geladenen Straße.</td></tr><tr><td>62324199</td><td>Eine Segment-, Knoten-, Zonen-, Beschränkte-Zonen- oder Kartenkommentar-ID; mehrere Segmente durch Kommas getrennt.</td></tr><tr><td>123.456.789</td><td>Eine Orts-ID.</td></tr><tr><td>@name</td><td>Ein Editor und alles, was er auf dem Bildschirm bearbeitet hat.</td></tr><tr><td>43.6107, 3.8767</td><td>Koordinaten: dezimal, GMS (43°36\'38"N), Lambert 93 oder Plus Code.</td></tr><tr><td>https://…</td><td>Ein WME-Permalink oder ein Link von Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>g: bäckerei</td><td>Nur Google-Orte.</td></tr><tr><td>d: sperrung</td><td>Nur Discuss-Themen.</td></tr><tr><td>baustelle</td><td>Sperrungen im Umkreis von etwa {N}\u00a0km, Update Requests rund um die Karte, MTE nach Namen überall (auch vergangene); Zonen und Blitzer, beschränkte Zonen, Kartenkommentare und Abbiegehinweise auf dem Bildschirm.</td></tr></table>',
             hKeysT: 'Tastatur',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Durch die Ergebnisse gehen; die Karte zeigt das aktuelle.</td></tr><tr><td><kbd>Enter</kbd></td><td>Hingehen und auswählen.</td></tr><tr><td><kbd>Strg</kbd> <kbd>Enter</kbd></td><td>Permalink kopieren.</td></tr><tr><td><kbd>Umschalt</kbd> <kbd>Enter</kbd></td><td>In neuem Tab öffnen.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Den Google-Maps-Eintrag eines mit Google verknüpften Waze-Orts öffnen.</td></tr><tr><td><kbd>Tab</kbd></td><td>Nächster Filter (Straßen, Orte…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Schließen.</td></tr></table>',
             hSrcT: 'Woher die Ergebnisse kommen',
-            hSrcB: '<p>Straßen, Hausnummern, Orte und Städte stammen aus dem, was WME <b>geladen</b> hat: der Bereich auf dem Bildschirm und etwas darum herum. Verschieben oder herauszoomen, um weiter zu suchen. Waze-Orte werden zudem überall nach Namen gefunden, über den Suchdienst von WME selbst (gleiche Website, Ihr eigener Zugang).</p><p>Jedes Kartenobjekt wird außerdem überall über seine <b>ID</b> gefunden: Segment, Knoten, Ort, Junction Box, beschränkte Zone, Kartenkommentar, Blitzer oder andere Zone, Update Request (UR). Die ID geht an den Editor-Dienst von WME selbst (gleiche Website, Ihr eigener Zugang), mit dem WME seine Objekte liest. Kennt dieser Dienst die ID nicht, liefert ihr <b>Verlauf</b> oft eine Position, und das Objekt wird dann in der Karte um diesen Punkt gesucht.</p><p>Google-Orte kommen aus der Google-Bibliothek, die WME bereits lädt. In Frankreich gehen bei eingeschalteter Option die Eingabe und die Kartenposition (auf 1 km genau) an die staatliche API „Recherche d’entreprises“. Einmal täglich fragt das Skript GreasyFork nach der veröffentlichten Version; beim Start liest es die Mindestversion auf GitHub.</p><p>Discuss-Themen kommen aus dem Waze-Forum, auf derselben Website wie WME, mit Ihren eigenen Rechten.</p>',
+            hSrcB: '<p>Straßen, Hausnummern, Orte und Städte stammen aus dem, was WME <b>geladen</b> hat: der Bereich auf dem Bildschirm und etwas darum herum. Verschieben oder herauszoomen, um weiter zu suchen. Waze-Orte werden zudem überall nach Namen gefunden, über den Suchdienst von WME selbst (gleiche Website, Ihr eigener Zugang).</p><p>Jedes Kartenobjekt wird außerdem überall über seine <b>ID</b> gefunden: Segment, Knoten, Ort, Junction Box, beschränkte Zone, Kartenkommentar, Blitzer oder andere Zone, Update Request (UR). Die ID geht an den Editor-Dienst von WME selbst (gleiche Website, Ihr eigener Zugang), mit dem WME seine Objekte liest. Kennt dieser Dienst die ID nicht, liefert ihr <b>Verlauf</b> oft eine Position, und das Objekt wird dann in der Karte um diesen Punkt gesucht.</p><p>Google-Orte kommen aus der Google-Bibliothek, die WME bereits lädt. Einmal täglich fragt das Skript GreasyFork nach der veröffentlichten Version; beim Start liest es die Mindestversion auf GitHub.</p><p>Discuss-Themen kommen aus dem Waze-Forum, auf derselben Website wie WME, mit Ihren eigenen Rechten.</p>',
             hSafeB: 'Das Skript ändert die Karte nie: Es verschiebt die Ansicht, wählt aus und schaltet bei Bedarf die Ebene des gewählten Objekts ein; sonst nichts.',
             btnTip: 'Alles suchen',
             phInput: 'Straßen, Orte, Hausnummern, IDs, Links, Koordinaten…',
@@ -584,9 +613,23 @@
             copied: 'Permalink kopiert',
             copyFail: 'Permalink konnte nicht kopiert werden',
             googleErr: 'Google hat nicht geantwortet.',
-            gCompany: 'Unternehmen (Frankreich)',
-            optCompanies: 'Französische Unternehmen',
-            optCompaniesHint: 'Nur in Frankreich: die staatliche API „Recherche d’entreprises“ (Sirene-Daten), im Département der Karte; eine SIRET oder SIREN wird überall gefunden. Die Eingabe und die Kartenposition (auf 1 km genau) werden dorthin gesendet.',
+            fOfficial: 'Amtlich',
+            gOfficial: 'Amtliche Quellen',
+            optOfficial: 'Amtliche Quellen des Landes',
+            optOfficialHint: 'Von Waze akkreditierte Datenquellen für das Land der Karte: Frankreich (Adressen, Gemeinden, Orte, Straßen-Bezugspunkte), Norwegen (Ortsnamen), Flandern (Adressen), Hongkong, Mexiko und Brasilien (Ortschaften). Die Eingabe geht an den öffentlichen Dienst dieses Landes; in Frankreich auch die Kartenposition (auf 1 km genau) und der Name der Stadt.',
+            noResOfficial: 'Der amtliche Dienst dieses Landes findet nichts.',
+            offNoCountry: 'Hier keine amtliche Quelle: nur in Frankreich, Norwegen, Flandern, Hongkong, Mexiko und Brasilien.',
+            offAccents: 'INEGI verlangt die genaue Schreibweise, mit Akzenten.',
+            offShort: 'Mindestens 3 Zeichen eingeben; eine Zahl allein braucht 5 Ziffern (Postleitzahl oder INSEE-Code).',
+            offFlanders: 'In Belgien deckt die amtliche Quelle nur Flandern ab.',
+            offHk: 'Nichts gefunden, oder der Dienst von Hongkong ist gestört: Er antwortet in beiden Fällen gleich.',
+            offNoNumber: n => 'Nr. ' + n + ' fehlt in der BAN',
+            offPrPlus: n => 'gezeigt wird der PR selbst, + ' + n + ' m fehlen noch',
+            offPrUp: 'Richtung steigender PR',
+            offPrDown: 'Richtung fallender PR',
+            offPostcode: c => 'Postleitzahl ' + c,
+            hTypePr: '<tr><td>A9 PR 100</td><td>Ein Straßen-Bezugspunkt in Frankreich, nach Straße und PR-Nummer (amtliche Quellen eingeschaltet). Ein fünfstelliger INSEE-Code oder eine Postleitzahl ergibt die Gemeinden.</td></tr>',
+            hSrcOff: 'Amtliche Quellen, falls eingeschaltet, sind die von Waze akkreditierten, live gelesen: BAN, ADMIN EXPRESS und BD TOPO (IGN, Licence Ouverte 2.0) in Frankreich, SSR-Ortsnamen (©Kartverket, CC BY) in Norwegen, AGIV (Free Open Data Licence Flanders 1.2), Regierung von Hongkong und DATA.GOV.HK, INEGI in Mexiko, IBGE in Brasilien. Sie helfen, einen Ort zu finden, und werden nie in die Karte kopiert. Von diesen Diensten erhält nur der des Landes der Karte die Eingabe.',
             gmapOpen: 'Google-Maps-Eintrag öffnen (Alt+Enter)',
             gmapNone: 'Dieses Ergebnis ist mit keinem Google-Ort verknüpft.',
             gmapUnknown: 'Google-Verknüpfung unbekannt, solange der Ort nicht geladen ist: Enter zum Hinspringen, dann Alt+Enter.',
@@ -595,8 +638,6 @@
             srcTimeout: 'keine Antwort',
             srArrived: 'Angekommen: Objekt ausgewählt.',
             urNoComments: 'UR-Unterhaltungen konnten nicht gelesen werden: Bei einer Suche in ihrem Text können welche fehlen.',
-            coNoDept: 'Unternehmen: Département der Karte hier nicht gefunden (Küste, See…): Karte leicht verschieben.',
-            coClosed: 'geschlossen',
             edNoObj: 'Nichts von ihm auf dem Bildschirm · öffnet sein Profil',
             edTryProfile: 'Profil genau dieses Namens öffnen',
             hEdAll: 'Auch Editoren ohne Objekte auf dem Bildschirm werden gefunden (die Konten des Waze-Forums): über den Anfang ihres Namens nach @ oder im Filter Editoren, über den genauen Namen unter „Alle“. Ihr Name öffnet ihr Profil.',
@@ -710,11 +751,11 @@
             optBtn: 'Botón junto a la búsqueda de WME',
             sbHelp: 'Ayuda',
             hTypeT: 'Qué se puede escribir',
-            hTypeB: '<table class="wos-help-table"><tr><td>Calle Mayor</td><td>Una calle, un lugar, una ciudad: palabras en cualquier orden, tildes opcionales, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre comillas (rectas o tipográficas): solo los nombres que son exactamente ese, no «Le Tampon (Trois-Mares)». Sin comillas, un nombre con una parte entre paréntesis va después del mismo nombre sin ella; escriba el paréntesis para buscarla también.</td></tr><tr><td>12 calle mayor</td><td>Un número en una calle cargada.</td></tr><tr><td>62324199</td><td>Un ID de segmento, nodo, zona, zona restringida o comentario de mapa; varios segmentos separados por comas.</td></tr><tr><td>123.456.789</td><td>Un ID de lugar.</td></tr><tr><td>@usuario</td><td>Un editor y todo lo que tocó en pantalla.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimales, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un enlace permanente de WME, o un enlace de Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN o SIRET (empresas francesas), en cualquier parte.</td></tr><tr><td>g: panadería</td><td>Solo lugares de Google.</td></tr><tr><td>d: cierres</td><td>Solo temas de Discuss.</td></tr><tr><td>obras</td><td>Cierres en unos {N}\u00a0km, solicitudes de actualización alrededor del mapa, MTE por nombre en todas partes (pasados incluidos); zonas y radares, zonas restringidas, comentarios de mapa y guía de giros en pantalla.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Calle Mayor</td><td>Una calle, un lugar, una ciudad: palabras en cualquier orden, tildes opcionales, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre comillas (rectas o tipográficas): solo los nombres que son exactamente ese, no «Le Tampon (Trois-Mares)». Sin comillas, un nombre con una parte entre paréntesis va después del mismo nombre sin ella; escriba el paréntesis para buscarla también.</td></tr><tr><td>12 calle mayor</td><td>Un número en una calle cargada.</td></tr><tr><td>62324199</td><td>Un ID de segmento, nodo, zona, zona restringida o comentario de mapa; varios segmentos separados por comas.</td></tr><tr><td>123.456.789</td><td>Un ID de lugar.</td></tr><tr><td>@usuario</td><td>Un editor y todo lo que tocó en pantalla.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimales, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un enlace permanente de WME, o un enlace de Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>g: panadería</td><td>Solo lugares de Google.</td></tr><tr><td>d: cierres</td><td>Solo temas de Discuss.</td></tr><tr><td>obras</td><td>Cierres en unos {N}\u00a0km, solicitudes de actualización alrededor del mapa, MTE por nombre en todas partes (pasados incluidos); zonas y radares, zonas restringidas, comentarios de mapa y guía de giros en pantalla.</td></tr></table>',
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Recorrer los resultados; el mapa muestra el actual.</td></tr><tr><td><kbd>Intro</kbd></td><td>Ir allí y seleccionarlo.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Intro</kbd></td><td>Copiar su enlace permanente.</td></tr><tr><td><kbd>Mayús</kbd> <kbd>Intro</kbd></td><td>Abrirlo en una pestaña nueva.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Intro</kbd></td><td>Abrir la ficha de Google Maps de un lugar de Waze vinculado a Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro siguiente (calles, lugares…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Cerrar.</td></tr></table>',
             hSrcT: 'De dónde vienen los resultados',
-            hSrcB: '<p>Calles, números, lugares y ciudades vienen de lo que WME ha <b>cargado</b>: la zona en pantalla y un poco alrededor. Mueva el mapa o aleje el zoom para buscar más lejos. Los lugares de Waze también se encuentran por su nombre en cualquier parte, mediante el servicio de búsqueda del propio WME (mismo sitio, su propio acceso).</p><p>Cualquier objeto del mapa también se encuentra por su <b>ID</b>, en cualquier parte: segmento, nodo, lugar, cruce complejo, zona restringida, comentario de mapa, radar u otra zona, solicitud de actualización (UR). El ID va al servicio del editor del propio WME (mismo sitio, su propio acceso), el que WME usa para leer sus objetos. Si ese servicio no conoce el ID, su <b>historial</b> suele dar una posición, y el objeto se busca entonces en el mapa alrededor de ese punto.</p><p>Los lugares de Google vienen de la biblioteca de Google que WME ya carga. En Francia, si la opción está activada, lo que escribe y la posición del mapa (con 1 km de precisión) van a la API estatal «Recherche d’entreprises». Una vez al día, el script pregunta a GreasyFork la versión publicada; al iniciarse, lee la versión mínima en GitHub.</p><p>Los temas de Discuss vienen del foro de Waze, en el mismo sitio que WME, con sus propios accesos.</p>',
+            hSrcB: '<p>Calles, números, lugares y ciudades vienen de lo que WME ha <b>cargado</b>: la zona en pantalla y un poco alrededor. Mueva el mapa o aleje el zoom para buscar más lejos. Los lugares de Waze también se encuentran por su nombre en cualquier parte, mediante el servicio de búsqueda del propio WME (mismo sitio, su propio acceso).</p><p>Cualquier objeto del mapa también se encuentra por su <b>ID</b>, en cualquier parte: segmento, nodo, lugar, cruce complejo, zona restringida, comentario de mapa, radar u otra zona, solicitud de actualización (UR). El ID va al servicio del editor del propio WME (mismo sitio, su propio acceso), el que WME usa para leer sus objetos. Si ese servicio no conoce el ID, su <b>historial</b> suele dar una posición, y el objeto se busca entonces en el mapa alrededor de ese punto.</p><p>Los lugares de Google vienen de la biblioteca de Google que WME ya carga. Una vez al día, el script pregunta a GreasyFork la versión publicada; al iniciarse, lee la versión mínima en GitHub.</p><p>Los temas de Discuss vienen del foro de Waze, en el mismo sitio que WME, con sus propios accesos.</p>',
             hSafeB: 'El script nunca modifica el mapa: mueve la vista, selecciona y, si hace falta, activa la capa del objeto elegido; nada más.',
             btnTip: 'Buscarlo todo',
             phInput: 'Calles, lugares, números, ID, enlaces, coordenadas…',
@@ -774,9 +815,23 @@
             copied: 'Enlace permanente copiado',
             copyFail: 'No se pudo copiar el enlace permanente',
             googleErr: 'Google no respondió.',
-            gCompany: 'Empresas (Francia)',
-            optCompanies: 'Empresas francesas',
-            optCompaniesHint: 'Solo en Francia: la API estatal «Recherche d’entreprises» (datos Sirene), en el departamento del mapa; un SIRET o SIREN se encuentra en cualquier parte. Lo que escribe y la posición del mapa (con 1 km de precisión) se le envían.',
+            fOfficial: 'Oficial',
+            gOfficial: 'Fuentes oficiales',
+            optOfficial: 'Fuentes oficiales del país',
+            optOfficialHint: 'Fuentes de datos acreditadas por Waze, para el país del mapa: Francia (direcciones, municipios, lugares, puntos de referencia de carretera), Noruega (topónimos), Flandes (direcciones), Hong Kong, México y Brasil (localidades). Lo que escribe se envía al servicio público de ese país; en Francia, también la posición del mapa (con 1 km de precisión) y el nombre de su ciudad.',
+            noResOfficial: 'El servicio oficial de este país no encuentra nada.',
+            offNoCountry: 'Aquí no hay fuente oficial: solo en Francia, Noruega, Flandes, Hong Kong, México y Brasil.',
+            offAccents: 'El INEGI exige la ortografía exacta, con tildes.',
+            offShort: 'Escriba al menos 3 caracteres; un número solo necesita 5 cifras (código postal o INSEE).',
+            offFlanders: 'En Bélgica, la fuente oficial solo cubre Flandes.',
+            offHk: 'No se ha encontrado nada, o el servicio de Hong Kong está caído: responde igual en ambos casos.',
+            offNoNumber: n => 'n.º ' + n + ' no figura en la BAN',
+            offPrPlus: n => 'el punto mostrado es el propio PR, faltan + ' + n + ' m',
+            offPrUp: 'sentido de PR crecientes',
+            offPrDown: 'sentido de PR decrecientes',
+            offPostcode: c => 'código postal ' + c,
+            hTypePr: '<tr><td>A9 PR 100</td><td>Un punto de referencia de carretera en Francia, por carretera y número de PR (fuentes oficiales activadas). Un código INSEE o postal de cinco cifras da los municipios.</td></tr>',
+            hSrcOff: 'Las fuentes oficiales, si están activadas, son las que Waze acredita, leídas en directo: BAN, ADMIN EXPRESS y BD TOPO (IGN, Licence Ouverte 2.0) en Francia, topónimos SSR (©Kartverket, CC BY) en Noruega, AGIV (Free Open Data Licence Flanders 1.2), Gobierno de Hong Kong y DATA.GOV.HK, INEGI en México, IBGE en Brasil. Se muestran para encontrar un sitio, nunca se copian en el mapa. De estos servicios, solo el del país del mapa recibe lo que escribe.',
             gmapOpen: 'Abrir su ficha de Google Maps (Alt+Intro)',
             gmapNone: 'Este resultado no está vinculado a ningún lugar de Google.',
             gmapUnknown: 'Vínculo con Google desconocido mientras el lugar no esté cargado: Intro para ir, luego Alt+Intro.',
@@ -785,8 +840,6 @@
             srcTimeout: 'sin respuesta',
             srArrived: 'Listo: objeto seleccionado.',
             urNoComments: 'No se pudieron leer las conversaciones de las UR: una búsqueda en su texto puede omitir algunas.',
-            coNoDept: 'Empresas: no se encuentra aquí el departamento del mapa (costa, lago…): mueva un poco el mapa.',
-            coClosed: 'cerrado',
             edNoObj: 'Nada suyo en pantalla · abre su perfil',
             edTryProfile: 'Abrir el perfil con este nombre exacto',
             hEdAll: 'También se encuentran los editores sin nada en pantalla (las cuentas del foro de Waze): por el comienzo de su nombre tras @ o en el filtro Editores, por su nombre exacto en «Todo». Su nombre abre su perfil.',
@@ -900,11 +953,11 @@
             optBtn: 'Pulsante accanto alla ricerca di WME',
             sbHelp: 'Aiuto',
             hTypeT: 'Cosa si può scrivere',
-            hTypeB: '<table class="wos-help-table"><tr><td>Via Roma</td><td>Una strada, un luogo, una città: parole in qualsiasi ordine, accenti facoltativi, <i>v</i> = <i>via</i>, <i>p.za</i> = <i>piazza</i>…</td></tr><tr><td>"Le Tampon"</td><td>Tra virgolette (dritte o tipografiche): solo i nomi esattamente uguali, non «Le Tampon (Trois-Mares)». Senza virgolette, un nome con una parte tra parentesi viene dopo lo stesso nome senza; scrivete la parentesi per cercarla.</td></tr><tr><td>12 via roma</td><td>Un numero civico su una strada caricata.</td></tr><tr><td>62324199</td><td>Un ID di segmento, nodo, zona, zona limitata o commento mappa; più segmenti separati da virgole.</td></tr><tr><td>123.456.789</td><td>Un ID di luogo.</td></tr><tr><td>@utente</td><td>Un editor e tutto ciò che ha toccato sullo schermo.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinate: decimali, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un permalink WME, o un link di Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Un SIREN o SIRET (imprese francesi), ovunque.</td></tr><tr><td>g: panetteria</td><td>Solo luoghi Google.</td></tr><tr><td>d: chiusure</td><td>Solo argomenti Discuss.</td></tr><tr><td>lavori</td><td>Chiusure entro circa {N}\u00a0km, richieste di aggiornamento intorno alla mappa, MTE per nome ovunque (anche passati); zone e autovelox, zone limitate, commenti mappa e indicazioni di svolta sullo schermo.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Via Roma</td><td>Una strada, un luogo, una città: parole in qualsiasi ordine, accenti facoltativi, <i>v</i> = <i>via</i>, <i>p.za</i> = <i>piazza</i>…</td></tr><tr><td>"Le Tampon"</td><td>Tra virgolette (dritte o tipografiche): solo i nomi esattamente uguali, non «Le Tampon (Trois-Mares)». Senza virgolette, un nome con una parte tra parentesi viene dopo lo stesso nome senza; scrivete la parentesi per cercarla.</td></tr><tr><td>12 via roma</td><td>Un numero civico su una strada caricata.</td></tr><tr><td>62324199</td><td>Un ID di segmento, nodo, zona, zona limitata o commento mappa; più segmenti separati da virgole.</td></tr><tr><td>123.456.789</td><td>Un ID di luogo.</td></tr><tr><td>@utente</td><td>Un editor e tutto ciò che ha toccato sullo schermo.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordinate: decimali, GMS (43°36\'38"N), Lambert 93 o Plus Code.</td></tr><tr><td>https://…</td><td>Un permalink WME, o un link di Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>g: panetteria</td><td>Solo luoghi Google.</td></tr><tr><td>d: chiusure</td><td>Solo argomenti Discuss.</td></tr><tr><td>lavori</td><td>Chiusure entro circa {N}\u00a0km, richieste di aggiornamento intorno alla mappa, MTE per nome ovunque (anche passati); zone e autovelox, zone limitate, commenti mappa e indicazioni di svolta sullo schermo.</td></tr></table>',
             hKeysT: 'Tastiera',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Scorrere i risultati; la mappa mostra quello corrente.</td></tr><tr><td><kbd>Invio</kbd></td><td>Andarci e selezionarlo.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Invio</kbd></td><td>Copiare il permalink.</td></tr><tr><td><kbd>Maiusc</kbd> <kbd>Invio</kbd></td><td>Aprirlo in una nuova scheda.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Invio</kbd></td><td>Aprire la scheda Google Maps di un luogo Waze collegato a Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro successivo (strade, luoghi…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Chiudere.</td></tr></table>',
             hSrcT: 'Da dove vengono i risultati',
-            hSrcB: '<p>Strade, numeri, luoghi e città vengono da ciò che WME ha <b>caricato</b>: l\'area sullo schermo e un po\' intorno. Spostare la mappa o ridurre lo zoom per cercare più lontano. I luoghi Waze si trovano anche per nome ovunque, tramite il servizio di ricerca di WME stesso (stesso sito, con i propri accessi).</p><p>Ogni oggetto della mappa si trova anche tramite il suo <b>ID</b>, ovunque: segmento, nodo, luogo, incrocio complesso, zona limitata, commento mappa, autovelox o altra zona, richiesta di aggiornamento (UR). L\'ID va al servizio dell\'editor di WME stesso (stesso sito, con i propri accessi), quello che WME usa per leggere i suoi oggetti. Se il servizio non conosce l\'ID, la sua <b>cronologia</b> dà spesso una posizione, e l\'oggetto viene allora cercato nella mappa intorno a quel punto.</p><p>I luoghi Google vengono dalla libreria Google già caricata da WME. In Francia, se l\'opzione è attiva, il testo digitato e la posizione della mappa (a 1 km) vanno all\'API statale «Recherche d’entreprises». Una volta al giorno lo script chiede a GreasyFork la versione pubblicata; all\'avvio legge la versione minima su GitHub.</p><p>Gli argomenti Discuss vengono dal forum di Waze, sullo stesso sito di WME, con i propri accessi.</p>',
+            hSrcB: '<p>Strade, numeri, luoghi e città vengono da ciò che WME ha <b>caricato</b>: l\'area sullo schermo e un po\' intorno. Spostare la mappa o ridurre lo zoom per cercare più lontano. I luoghi Waze si trovano anche per nome ovunque, tramite il servizio di ricerca di WME stesso (stesso sito, con i propri accessi).</p><p>Ogni oggetto della mappa si trova anche tramite il suo <b>ID</b>, ovunque: segmento, nodo, luogo, incrocio complesso, zona limitata, commento mappa, autovelox o altra zona, richiesta di aggiornamento (UR). L\'ID va al servizio dell\'editor di WME stesso (stesso sito, con i propri accessi), quello che WME usa per leggere i suoi oggetti. Se il servizio non conosce l\'ID, la sua <b>cronologia</b> dà spesso una posizione, e l\'oggetto viene allora cercato nella mappa intorno a quel punto.</p><p>I luoghi Google vengono dalla libreria Google già caricata da WME. Una volta al giorno lo script chiede a GreasyFork la versione pubblicata; all\'avvio legge la versione minima su GitHub.</p><p>Gli argomenti Discuss vengono dal forum di Waze, sullo stesso sito di WME, con i propri accessi.</p>',
             hSafeB: 'Lo script non modifica mai la mappa: sposta la vista, seleziona e, se serve, accende il livello dell\'oggetto scelto; nient\'altro.',
             btnTip: 'Cerca tutto',
             phInput: 'Strade, luoghi, numeri, ID, link, coordinate…',
@@ -964,9 +1017,23 @@
             copied: 'Permalink copiato',
             copyFail: 'Impossibile copiare il permalink',
             googleErr: 'Google non ha risposto.',
-            gCompany: 'Imprese (Francia)',
-            optCompanies: 'Imprese francesi',
-            optCompaniesHint: 'Solo in Francia: l\'API statale «Recherche d’entreprises» (dati Sirene), nel dipartimento della mappa; un SIRET o SIREN si trova ovunque. Il testo digitato e la posizione della mappa (a 1 km) le vengono inviati.',
+            fOfficial: 'Ufficiali',
+            gOfficial: 'Fonti ufficiali',
+            optOfficial: 'Fonti ufficiali del paese',
+            optOfficialHint: 'Fonti di dati accreditate da Waze, per il paese della mappa: Francia (indirizzi, comuni, luoghi, punti di riferimento stradali), Norvegia (toponimi), Fiandre (indirizzi), Hong Kong, Messico e Brasile (località). Il testo digitato viene inviato al servizio pubblico di quel paese; in Francia anche la posizione della mappa (a 1 km) e il nome della sua città.',
+            noResOfficial: 'Il servizio ufficiale di questo paese non trova nulla.',
+            offNoCountry: 'Qui nessuna fonte ufficiale: solo in Francia, Norvegia, Fiandre, Hong Kong, Messico e Brasile.',
+            offAccents: 'L’INEGI vuole la grafia esatta, accenti compresi.',
+            offShort: 'Digitare almeno 3 caratteri; per un numero da solo, 5 cifre (CAP o codice INSEE).',
+            offFlanders: 'In Belgio la fonte ufficiale copre solo le Fiandre.',
+            offHk: 'Nessun risultato, oppure il servizio di Hong Kong è fuori uso: risponde allo stesso modo nei due casi.',
+            offNoNumber: n => 'n. ' + n + ' assente dalla BAN',
+            offPrPlus: n => 'il punto mostrato è il PR stesso, mancano + ' + n + ' m',
+            offPrUp: 'senso dei PR crescenti',
+            offPrDown: 'senso dei PR decrescenti',
+            offPostcode: c => 'codice postale ' + c,
+            hTypePr: '<tr><td>A9 PR 100</td><td>Un punto di riferimento stradale in Francia, per strada e numero di PR (fonti ufficiali attive). Un codice INSEE o postale di cinque cifre dà i comuni.</td></tr>',
+            hSrcOff: 'Le fonti ufficiali, se attive, sono quelle accreditate da Waze, lette in diretta: BAN, ADMIN EXPRESS e BD TOPO (IGN, Licence Ouverte 2.0) in Francia, toponimi SSR (©Kartverket, CC BY) in Norvegia, AGIV (Free Open Data Licence Flanders 1.2), governo di Hong Kong e DATA.GOV.HK, INEGI in Messico, IBGE in Brasile. Servono a trovare un posto, mai a essere copiate nella mappa. Tra questi servizi, solo quello del paese della mappa riceve il testo digitato.',
             gmapOpen: 'Apri la scheda Google Maps (Alt+Invio)',
             gmapNone: 'Questo risultato non è collegato a un luogo Google.',
             gmapUnknown: 'Collegamento a Google sconosciuto finché il luogo non è caricato: Invio per andarci, poi Alt+Invio.',
@@ -975,8 +1042,6 @@
             srcTimeout: 'nessuna risposta',
             srArrived: 'Arrivati: oggetto selezionato.',
             urNoComments: 'Non è stato possibile leggere le conversazioni delle UR: una ricerca nel loro testo può non trovarne alcune.',
-            coNoDept: 'Imprese: dipartimento della mappa non trovato qui (costa, lago…): spostare un po’ la mappa.',
-            coClosed: 'chiuso',
             edNoObj: 'Niente di suo sullo schermo · apre il suo profilo',
             edTryProfile: 'Aprire il profilo con esattamente questo nome',
             hEdAll: 'Si trovano anche gli editor senza nulla sullo schermo (gli account del forum di Waze): dall\'inizio del nome dopo @ o nel filtro Editor, dal nome esatto in «Tutto». Il nome apre il profilo.',
@@ -1090,11 +1155,11 @@
             optBtn: 'Botão ao lado da busca do WME',
             sbHelp: 'Ajuda',
             hTypeT: 'O que dá para digitar',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um lugar, uma cidade: palavras em qualquer ordem, acentos opcionais, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre aspas (retas ou tipográficas): só os nomes que são exatamente esse, não “Le Tampon (Trois-Mares)”. Sem aspas, um nome com uma parte entre parênteses vem depois do mesmo nome sem ela; digite o parêntese para buscá-la também.</td></tr><tr><td>12 rua augusta</td><td>Um número em uma rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de lugar.</td></tr><tr><td>@usuario</td><td>Um editor e tudo o que ele mexeu na tela.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou um link do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Um SIREN ou SIRET (empresas francesas), em qualquer lugar.</td></tr><tr><td>g: padaria</td><td>Só lugares do Google.</td></tr><tr><td>d: bloqueios</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Bloqueios num raio de cerca de {N}\u00a0km, solicitações de atualização ao redor do mapa, MTE pelo nome em qualquer lugar (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de conversões na tela.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um lugar, uma cidade: palavras em qualquer ordem, acentos opcionais, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre aspas (retas ou tipográficas): só os nomes que são exatamente esse, não “Le Tampon (Trois-Mares)”. Sem aspas, um nome com uma parte entre parênteses vem depois do mesmo nome sem ela; digite o parêntese para buscá-la também.</td></tr><tr><td>12 rua augusta</td><td>Um número em uma rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de lugar.</td></tr><tr><td>@usuario</td><td>Um editor e tudo o que ele mexeu na tela.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou um link do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>g: padaria</td><td>Só lugares do Google.</td></tr><tr><td>d: bloqueios</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Bloqueios num raio de cerca de {N}\u00a0km, solicitações de atualização ao redor do mapa, MTE pelo nome em qualquer lugar (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de conversões na tela.</td></tr></table>',
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Percorrer os resultados; o mapa mostra o atual.</td></tr><tr><td><kbd>Enter</kbd></td><td>Ir até lá e selecionar.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copiar o permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Abrir em uma nova aba.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Abrir a ficha no Google Maps de um lugar do Waze vinculado ao Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Próximo filtro (ruas, lugares…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Fechar.</td></tr></table>',
             hSrcT: 'De onde vêm os resultados',
-            hSrcB: '<p>Ruas, números, lugares e cidades vêm do que o WME <b>carregou</b>: a área na tela e um pouco ao redor. Mova o mapa ou afaste o zoom para buscar mais longe. Os lugares do Waze também são encontrados pelo nome em qualquer lugar, pelo próprio serviço de busca do WME (mesmo site, seu próprio acesso).</p><p>Qualquer objeto do mapa também é encontrado pelo seu <b>ID</b>, em qualquer lugar: segmento, nó, lugar, cruzamento complexo, zona restrita, comentário de mapa, radar ou outra zona, solicitação de atualização (UR). O ID vai para o serviço do editor do próprio WME (mesmo site, seu próprio acesso), o que o WME usa para ler seus objetos. Se esse serviço não conhece o ID, o seu <b>histórico</b> muitas vezes dá uma posição, e o objeto é então buscado no mapa ao redor desse ponto.</p><p>Os lugares do Google vêm da biblioteca do Google que o WME já carrega. Na França, se a opção estiver ativada, o que você digita e a posição do mapa (com precisão de 1 km) vão para a API estatal “Recherche d’entreprises”. Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao iniciar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
+            hSrcB: '<p>Ruas, números, lugares e cidades vêm do que o WME <b>carregou</b>: a área na tela e um pouco ao redor. Mova o mapa ou afaste o zoom para buscar mais longe. Os lugares do Waze também são encontrados pelo nome em qualquer lugar, pelo próprio serviço de busca do WME (mesmo site, seu próprio acesso).</p><p>Qualquer objeto do mapa também é encontrado pelo seu <b>ID</b>, em qualquer lugar: segmento, nó, lugar, cruzamento complexo, zona restrita, comentário de mapa, radar ou outra zona, solicitação de atualização (UR). O ID vai para o serviço do editor do próprio WME (mesmo site, seu próprio acesso), o que o WME usa para ler seus objetos. Se esse serviço não conhece o ID, o seu <b>histórico</b> muitas vezes dá uma posição, e o objeto é então buscado no mapa ao redor desse ponto.</p><p>Os lugares do Google vêm da biblioteca do Google que o WME já carrega. Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao iniciar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
             hSafeB: 'O script nunca altera o mapa: ele move a visão, seleciona e, se preciso, ativa a camada do objeto escolhido; nada mais.',
             btnTip: 'Buscar tudo',
             phInput: 'Ruas, lugares, números, IDs, links, coordenadas…',
@@ -1154,9 +1219,23 @@
             copied: 'Permalink copiado',
             copyFail: 'Não foi possível copiar o permalink',
             googleErr: 'O Google não respondeu.',
-            gCompany: 'Empresas (França)',
-            optCompanies: 'Empresas francesas',
-            optCompaniesHint: 'Só na França: a API estatal “Recherche d’entreprises” (dados Sirene), no departamento do mapa; um SIRET ou SIREN é encontrado em qualquer lugar. O que você digita e a posição do mapa (com precisão de 1 km) são enviados a ela.',
+            fOfficial: 'Oficial',
+            gOfficial: 'Fontes oficiais',
+            optOfficial: 'Fontes oficiais do país',
+            optOfficialHint: 'Fontes de dados credenciadas pelo Waze, para o país do mapa: França (endereços, municípios, lugares, pontos de referência de rodovias), Noruega (topônimos), Flandres (endereços), Hong Kong, México e Brasil (localidades). O que você digita é enviado ao serviço público desse país; na França, a posição do mapa (com precisão de 1 km) e o nome da cidade também.',
+            noResOfficial: 'O serviço oficial deste país não encontra nada.',
+            offNoCountry: 'Nenhuma fonte oficial aqui: só na França, Noruega, Flandres, Hong Kong, México e Brasil.',
+            offAccents: 'O INEGI exige a grafia exata, com acentos.',
+            offShort: 'Digite pelo menos 3 caracteres; para um número sozinho, 5 dígitos (código postal ou INSEE).',
+            offFlanders: 'Na Bélgica, a fonte oficial cobre só a Flandres.',
+            offHk: 'Nada encontrado, ou o serviço de Hong Kong está fora do ar: ele responde igual nos dois casos.',
+            offNoNumber: n => 'nº ' + n + ' ausente da BAN',
+            offPrPlus: n => 'o ponto mostrado é o próprio PR, faltam + ' + n + ' m',
+            offPrUp: 'sentido dos PR crescentes',
+            offPrDown: 'sentido dos PR decrescentes',
+            offPostcode: c => 'código postal ' + c,
+            hTypePr: '<tr><td>A9 PR 100</td><td>Um ponto de referência de rodovia na França, pela rodovia e número do PR (fontes oficiais ativadas). Um código INSEE ou postal de cinco dígitos dá os municípios.</td></tr>',
+            hSrcOff: 'As fontes oficiais, se ativadas, são as que o Waze credencia, lidas ao vivo: BAN, ADMIN EXPRESS e BD TOPO (IGN, Licence Ouverte 2.0) na França, topônimos SSR (©Kartverket, CC BY) na Noruega, AGIV (Free Open Data Licence Flanders 1.2), governo de Hong Kong e DATA.GOV.HK, INEGI no México, IBGE no Brasil. Elas ajudam a encontrar um lugar e nunca são copiadas para o mapa. Desses serviços, só o do país do mapa recebe o que você digita.',
             gmapOpen: 'Abrir a ficha no Google Maps (Alt+Enter)',
             gmapNone: 'Este resultado não está vinculado a um lugar do Google.',
             gmapUnknown: 'Vínculo com o Google desconhecido enquanto o lugar não for carregado: Enter para ir até ele, depois Alt+Enter.',
@@ -1165,8 +1244,6 @@
             srcTimeout: 'sem resposta',
             srArrived: 'Pronto: objeto selecionado.',
             urNoComments: 'Não foi possível ler as conversas das URs: uma busca no texto delas pode deixar algumas de fora.',
-            coNoDept: 'Empresas: departamento do mapa não encontrado aqui (litoral, lagoa…): mova um pouco o mapa.',
-            coClosed: 'fechado',
             edNoObj: 'Nada dele na tela · abre o perfil',
             edTryProfile: 'Abrir o perfil com exatamente este nome',
             hEdAll: 'Editores sem nada na tela também são encontrados (as contas do fórum do Waze): pelo começo do nome após @ ou no filtro Editores, pelo nome exato em “Tudo”. O nome abre o perfil.',
@@ -1280,11 +1357,11 @@
             optBtn: 'Botão ao lado da pesquisa do WME',
             sbHelp: 'Ajuda',
             hTypeT: 'O que se pode escrever',
-            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um local, uma cidade: palavras por qualquer ordem, acentos facultativos, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre aspas (retas ou tipográficas): só os nomes que são exatamente esse, não «Le Tampon (Trois-Mares)». Sem aspas, um nome com uma parte entre parênteses vem depois do mesmo nome sem ela; escreva o parêntese para a pesquisar também.</td></tr><tr><td>12 rua augusta</td><td>Um número de porta numa rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de local.</td></tr><tr><td>@utilizador</td><td>Um editor e tudo o que tocou no ecrã.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou uma ligação do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>552\u00a0100\u00a0554</td><td>Um SIREN ou SIRET (empresas francesas), em qualquer lado.</td></tr><tr><td>g: padaria</td><td>Só locais Google.</td></tr><tr><td>d: cortes</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Cortes num raio de cerca de {N}\u00a0km, pedidos de atualização à volta do mapa, MTE pelo nome em qualquer sítio (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de viragens no ecrã.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>Rua Augusta</td><td>Uma rua, um local, uma cidade: palavras por qualquer ordem, acentos facultativos, <i>av</i> = <i>avenida</i>…</td></tr><tr><td>"Le Tampon"</td><td>Entre aspas (retas ou tipográficas): só os nomes que são exatamente esse, não «Le Tampon (Trois-Mares)». Sem aspas, um nome com uma parte entre parênteses vem depois do mesmo nome sem ela; escreva o parêntese para a pesquisar também.</td></tr><tr><td>12 rua augusta</td><td>Um número de porta numa rua carregada.</td></tr><tr><td>62324199</td><td>Um ID de segmento, nó, zona, zona restrita ou comentário de mapa; vários segmentos separados por vírgulas.</td></tr><tr><td>123.456.789</td><td>Um ID de local.</td></tr><tr><td>@utilizador</td><td>Um editor e tudo o que tocou no ecrã.</td></tr><tr><td>43.6107, 3.8767</td><td>Coordenadas: decimais, GMS (43°36\'38"N), Lambert 93 ou Plus Code.</td></tr><tr><td>https://…</td><td>Um permalink do WME, ou uma ligação do Google Maps, OSM, Apple, Bing, Mapillary, Géoportail, Live Map.</td></tr><tr><td>g: padaria</td><td>Só locais Google.</td></tr><tr><td>d: cortes</td><td>Só tópicos do Discuss.</td></tr><tr><td>obras</td><td>Cortes num raio de cerca de {N}\u00a0km, pedidos de atualização à volta do mapa, MTE pelo nome em qualquer sítio (passados incluídos); zonas e radares, zonas restritas, comentários de mapa e orientação de viragens no ecrã.</td></tr></table>',
             hKeysT: 'Teclado',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Percorrer os resultados; o mapa mostra o atual.</td></tr><tr><td><kbd>Enter</kbd></td><td>Ir até lá e selecionar.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Copiar o permalink.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Abrir num novo separador.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>Abrir a ficha no Google Maps de um local do Waze associado ao Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>Filtro seguinte (ruas, locais…).</td></tr><tr><td><kbd>Esc</kbd></td><td>Fechar.</td></tr></table>',
             hSrcT: 'De onde vêm os resultados',
-            hSrcB: '<p>Ruas, números, locais e cidades vêm do que o WME <b>carregou</b>: a área no ecrã e um pouco à volta. Mova o mapa ou afaste o zoom para pesquisar mais longe. Os locais do Waze também são encontrados pelo nome em qualquer lado, através do próprio serviço de pesquisa do WME (mesmo site, o seu próprio acesso).</p><p>Qualquer objeto do mapa também é encontrado pelo seu <b>ID</b>, em qualquer sítio: segmento, nó, local, cruzamento complexo, zona restrita, comentário de mapa, radar ou outra zona, pedido de atualização (UR). O ID vai para o serviço do editor do próprio WME (mesmo site, o seu próprio acesso), o que o WME usa para ler os seus objetos. Se esse serviço não conhece o ID, o seu <b>histórico</b> dá muitas vezes uma posição, e o objeto é então procurado no mapa à volta desse ponto.</p><p>Os locais Google vêm da biblioteca Google que o WME já carrega. Em França, se a opção estiver ativa, o que escreve e a posição do mapa (com precisão de 1 km) vão para a API estatal «Recherche d’entreprises». Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao arrancar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
+            hSrcB: '<p>Ruas, números, locais e cidades vêm do que o WME <b>carregou</b>: a área no ecrã e um pouco à volta. Mova o mapa ou afaste o zoom para pesquisar mais longe. Os locais do Waze também são encontrados pelo nome em qualquer lado, através do próprio serviço de pesquisa do WME (mesmo site, o seu próprio acesso).</p><p>Qualquer objeto do mapa também é encontrado pelo seu <b>ID</b>, em qualquer sítio: segmento, nó, local, cruzamento complexo, zona restrita, comentário de mapa, radar ou outra zona, pedido de atualização (UR). O ID vai para o serviço do editor do próprio WME (mesmo site, o seu próprio acesso), o que o WME usa para ler os seus objetos. Se esse serviço não conhece o ID, o seu <b>histórico</b> dá muitas vezes uma posição, e o objeto é então procurado no mapa à volta desse ponto.</p><p>Os locais Google vêm da biblioteca Google que o WME já carrega. Uma vez por dia, o script consulta no GreasyFork a versão publicada; ao arrancar, lê a versão mínima no GitHub.</p><p>Os tópicos do Discuss vêm do fórum do Waze, no mesmo site do WME, com os seus próprios acessos.</p>',
             hSafeB: 'O script nunca altera o mapa: move a vista, seleciona e, se necessário, ativa a camada do objeto escolhido; nada mais.',
             btnTip: 'Pesquisar tudo',
             phInput: 'Ruas, locais, números, IDs, ligações, coordenadas…',
@@ -1344,9 +1421,23 @@
             copied: 'Permalink copiado',
             copyFail: 'Não foi possível copiar o permalink',
             googleErr: 'A Google não respondeu.',
-            gCompany: 'Empresas (França)',
-            optCompanies: 'Empresas francesas',
-            optCompaniesHint: 'Só em França: a API estatal «Recherche d’entreprises» (dados Sirene), no departamento do mapa; um SIRET ou SIREN encontra-se em qualquer lado. O que escreve e a posição do mapa (com precisão de 1 km) são-lhe enviados.',
+            fOfficial: 'Oficial',
+            gOfficial: 'Fontes oficiais',
+            optOfficial: 'Fontes oficiais do país',
+            optOfficialHint: 'Fontes de dados acreditadas pelo Waze, para o país do mapa: França (moradas, municípios, locais, pontos de referência rodoviários), Noruega (topónimos), Flandres (moradas), Hong Kong, México e Brasil (localidades). O que escreve é enviado ao serviço público desse país; em França, a posição do mapa (com precisão de 1 km) e o nome da cidade também.',
+            noResOfficial: 'O serviço oficial deste país não encontra nada.',
+            offNoCountry: 'Nenhuma fonte oficial aqui: só em França, na Noruega, na Flandres, em Hong Kong, no México e no Brasil.',
+            offAccents: 'O INEGI exige a grafia exata, com acentos.',
+            offShort: 'Escreva pelo menos 3 caracteres; para um número sozinho, 5 algarismos (código postal ou INSEE).',
+            offFlanders: 'Na Bélgica, a fonte oficial só cobre a Flandres.',
+            offHk: 'Nada encontrado, ou o serviço de Hong Kong está em baixo: responde da mesma forma nos dois casos.',
+            offNoNumber: n => 'n.º ' + n + ' ausente da BAN',
+            offPrPlus: n => 'o ponto mostrado é o próprio PR, faltam + ' + n + ' m',
+            offPrUp: 'sentido dos PR crescentes',
+            offPrDown: 'sentido dos PR decrescentes',
+            offPostcode: c => 'código postal ' + c,
+            hTypePr: '<tr><td>A9 PR 100</td><td>Um ponto de referência rodoviário em França, pela estrada e número do PR (fontes oficiais ativas). Um código INSEE ou postal de cinco algarismos dá os municípios.</td></tr>',
+            hSrcOff: 'As fontes oficiais, se ativas, são as acreditadas pelo Waze, lidas em direto: BAN, ADMIN EXPRESS e BD TOPO (IGN, Licence Ouverte 2.0) em França, topónimos SSR (©Kartverket, CC BY) na Noruega, AGIV (Free Open Data Licence Flanders 1.2), governo de Hong Kong e DATA.GOV.HK, INEGI no México, IBGE no Brasil. Servem para encontrar um local e nunca são copiadas para o mapa. Destes serviços, só o do país do mapa recebe o que escreve.',
             gmapOpen: 'Abrir a ficha no Google Maps (Alt+Enter)',
             gmapNone: 'Este resultado não está associado a um local do Google.',
             gmapUnknown: 'Associação ao Google desconhecida enquanto o local não estiver carregado: Enter para lá ir, depois Alt+Enter.',
@@ -1355,8 +1446,6 @@
             srcTimeout: 'sem resposta',
             srArrived: 'Pronto: objeto selecionado.',
             urNoComments: 'Não foi possível ler as conversas dos URs: uma pesquisa no seu texto pode falhar algumas.',
-            coNoDept: 'Empresas: departamento do mapa não encontrado aqui (litoral, lagoa…): mova um pouco o mapa.',
-            coClosed: 'encerrado',
             edNoObj: 'Nada dele no ecrã · abre o perfil',
             edTryProfile: 'Abrir o perfil com exatamente este nome',
             hEdAll: 'Editores sem nada no ecrã também são encontrados (as contas do fórum do Waze): pelo início do nome após @ ou no filtro Editores, pelo nome exato em «Tudo». O nome abre o perfil.',
@@ -1470,11 +1559,11 @@
             optBtn: 'כפתור ליד החיפוש של WME',
             sbHelp: 'עזרה',
             hTypeT: 'מה אפשר להקליד',
-            hTypeB: '<table class="wos-help-table"><tr><td>הרצל</td><td>רחוב, מקום, עיר: מילים בכל סדר.</td></tr><tr><td><bdi>"Le Tampon"</bdi></td><td>בין מירכאות (ישרות או מסולסלות): רק שמות שהם בדיוק כך, לא <bdi>Le Tampon (Trois-Mares)</bdi>. בלי מירכאות, שם עם חלק בסוגריים יופיע אחרי אותו שם בלעדיו; הקלידו את הסוגריים כדי לחפש גם אותם.</td></tr><tr><td>12 הרצל</td><td>מספר בית ברחוב טעון.</td></tr><tr><td>62324199</td><td>מזהה של מקטע, צומת, אזור, אזור מוגבל או הערת מפה; כמה מקטעים מופרדים בפסיקים.</td></tr><tr><td>123.456.789</td><td>מזהה מקום.</td></tr><tr><td>@<bdi>user</bdi></td><td>עורך וכל מה שנגע בו על המסך.</td></tr><tr><td><bdi>32.08, 34.78</bdi></td><td>קואורדינטות: עשרוניות, מעלות-דקות-שניות או Plus Code.</td></tr><tr><td><bdi>https://…</bdi></td><td>קישור קבוע של WME, או קישור מ-Google Maps,&nbsp;OSM,&nbsp;Apple,&nbsp;Bing,&nbsp;Mapillary,&nbsp;Live Map.</td></tr><tr><td><bdi>552\u00a0100\u00a0554</bdi></td><td>מספר SIREN או SIRET (חברות צרפתיות), בכל מקום.</td></tr><tr><td><bdi>g:</bdi> מאפייה</td><td>מקומות Google בלבד.</td></tr><tr><td><bdi>d:</bdi> חסימות</td><td>נושאי Discuss בלבד.</td></tr><tr><td>עבודות</td><td>חסימות ברדיוס של כ-{N}\u00a0ק״מ, בקשות עדכון סביב המפה, MTE לפי שם בכל מקום (כולל עבר); אזורים ומצלמות, אזורים מוגבלים, הערות מפה והנחיות פנייה על המסך.</td></tr></table>',
+            hTypeB: '<table class="wos-help-table"><tr><td>הרצל</td><td>רחוב, מקום, עיר: מילים בכל סדר.</td></tr><tr><td><bdi>"Le Tampon"</bdi></td><td>בין מירכאות (ישרות או מסולסלות): רק שמות שהם בדיוק כך, לא <bdi>Le Tampon (Trois-Mares)</bdi>. בלי מירכאות, שם עם חלק בסוגריים יופיע אחרי אותו שם בלעדיו; הקלידו את הסוגריים כדי לחפש גם אותם.</td></tr><tr><td>12 הרצל</td><td>מספר בית ברחוב טעון.</td></tr><tr><td>62324199</td><td>מזהה של מקטע, צומת, אזור, אזור מוגבל או הערת מפה; כמה מקטעים מופרדים בפסיקים.</td></tr><tr><td>123.456.789</td><td>מזהה מקום.</td></tr><tr><td>@<bdi>user</bdi></td><td>עורך וכל מה שנגע בו על המסך.</td></tr><tr><td><bdi>32.08, 34.78</bdi></td><td>קואורדינטות: עשרוניות, מעלות-דקות-שניות או Plus Code.</td></tr><tr><td><bdi>https://…</bdi></td><td>קישור קבוע של WME, או קישור מ-Google Maps,&nbsp;OSM,&nbsp;Apple,&nbsp;Bing,&nbsp;Mapillary,&nbsp;Live Map.</td></tr><tr><td><bdi>g:</bdi> מאפייה</td><td>מקומות Google בלבד.</td></tr><tr><td><bdi>d:</bdi> חסימות</td><td>נושאי Discuss בלבד.</td></tr><tr><td>עבודות</td><td>חסימות ברדיוס של כ-{N}\u00a0ק״מ, בקשות עדכון סביב המפה, MTE לפי שם בכל מקום (כולל עבר); אזורים ומצלמות, אזורים מוגבלים, הערות מפה והנחיות פנייה על המסך.</td></tr></table>',
             hKeysT: 'מקלדת',
             hKeysB: '<table class="wos-help-table"><tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>מעבר בין התוצאות; המפה מראה את הנוכחית.</td></tr><tr><td><kbd>Enter</kbd></td><td>מעבר אליה ובחירתה.</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>העתקת הקישור הקבוע.</td></tr><tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>פתיחה בכרטיסייה חדשה.</td></tr><tr><td><kbd>Alt</kbd> <kbd>Enter</kbd></td><td>פתיחת המקום ב-Google Maps של מקום Waze המקושר ל-Google.</td></tr><tr><td><kbd>Tab</kbd></td><td>המסנן הבא (רחובות, מקומות…).</td></tr><tr><td><kbd>Esc</kbd></td><td>סגירה.</td></tr></table>',
             hSrcT: 'מאיפה מגיעות התוצאות',
-            hSrcB: '<p>רחובות, מספרים, מקומות וערים מגיעים ממה ש-WME <b>טען</b>: האזור שעל המסך ומעט סביבו. הזיזו את המפה או הקטינו את הזום כדי לחפש רחוק יותר. מקומות של Waze נמצאים גם לפי שמם בכל מקום, דרך שירות החיפוש של WME עצמו (אותו אתר, הגישה שלכם).</p><p>כל אובייקט במפה נמצא גם לפי <b>המזהה</b> שלו, בכל מקום: מקטע, צומת, מקום, צומת מורכב, אזור מוגבל, הערת מפה, מצלמה או אזור אחר, בקשת עדכון (UR). המזהה נשלח לשירות העורך של WME עצמו (אותו אתר, הגישה שלכם), השירות ש-WME קורא דרכו את האובייקטים שלו. אם השירות אינו מכיר את המזהה, <b>ההיסטוריה</b> שלו נותנת לעתים קרובות מיקום, והאובייקט מחופש אז במפה סביב הנקודה.</p><p>מקומות Google מגיעים מספריית Google ש-WME כבר טוען. בצרפת, אם האפשרות מופעלת, הטקסט שמוקלד ומיקום המפה (בדיוק של 1 ק"מ) נשלחים ל-API הממשלתי Recherche d’entreprises. פעם ביום הסקריפט בודק ב-GreasyFork את הגרסה שפורסמה; בעת ההפעלה הוא קורא ב-GitHub את הגרסה המינימלית.</p><p>נושאי Discuss מגיעים מהפורום של Waze, באותו אתר כמו WME, עם ההרשאות שלכם.</p>',
+            hSrcB: '<p>רחובות, מספרים, מקומות וערים מגיעים ממה ש-WME <b>טען</b>: האזור שעל המסך ומעט סביבו. הזיזו את המפה או הקטינו את הזום כדי לחפש רחוק יותר. מקומות של Waze נמצאים גם לפי שמם בכל מקום, דרך שירות החיפוש של WME עצמו (אותו אתר, הגישה שלכם).</p><p>כל אובייקט במפה נמצא גם לפי <b>המזהה</b> שלו, בכל מקום: מקטע, צומת, מקום, צומת מורכב, אזור מוגבל, הערת מפה, מצלמה או אזור אחר, בקשת עדכון (UR). המזהה נשלח לשירות העורך של WME עצמו (אותו אתר, הגישה שלכם), השירות ש-WME קורא דרכו את האובייקטים שלו. אם השירות אינו מכיר את המזהה, <b>ההיסטוריה</b> שלו נותנת לעתים קרובות מיקום, והאובייקט מחופש אז במפה סביב הנקודה.</p><p>מקומות Google מגיעים מספריית Google ש-WME כבר טוען. פעם ביום הסקריפט בודק ב-GreasyFork את הגרסה שפורסמה; בעת ההפעלה הוא קורא ב-GitHub את הגרסה המינימלית.</p><p>נושאי Discuss מגיעים מהפורום של Waze, באותו אתר כמו WME, עם ההרשאות שלכם.</p>',
             hSafeB: 'הסקריפט לעולם אינו משנה את המפה: הוא מזיז את התצוגה, בוחר, ובמידת הצורך מפעיל את השכבה של האובייקט שנבחר; לא יותר.',
             btnTip: 'חיפוש של הכול',
             phInput: 'רחובות, מקומות, מספרים, מזהים, קישורים, קואורדינטות…',
@@ -1534,9 +1623,23 @@
             copied: 'הקישור הקבוע הועתק',
             copyFail: 'לא ניתן להעתיק את הקישור הקבוע',
             googleErr: 'Google לא ענה.',
-            gCompany: 'חברות (צרפת)',
-            optCompanies: 'חברות צרפתיות',
-            optCompaniesHint: 'בצרפת בלבד: ה-API הממשלתי Recherche d’entreprises (נתוני Sirene), במחוז של המפה; מספר SIRET או SIREN נמצא בכל מקום. הטקסט שמוקלד ומיקום המפה (בדיוק של 1 ק"מ) נשלחים אליו.',
+            fOfficial: 'רשמי',
+            gOfficial: 'מקורות רשמיים',
+            optOfficial: 'המקורות הרשמיים של המדינה',
+            optOfficialHint: 'מקורות נתונים שאושרו על ידי Waze, לפי המדינה שבמפה: צרפת (כתובות, יישובים, מקומות, נקודות ייחוס בכבישים), נורווגיה (שמות מקומות), פלנדריה (כתובות), הונג קונג, מקסיקו וברזיל (יישובים). הטקסט שמוקלד נשלח לשירות הציבורי של אותה מדינה; בצרפת גם מיקום המפה (בדיוק של 1 ק"מ) ושם העיר שבה.',
+            noResOfficial: 'השירות הרשמי של המדינה הזו לא מצא דבר.',
+            offNoCountry: 'אין כאן מקור רשמי: רק בצרפת, נורווגיה, פלנדריה, הונג קונג, מקסיקו וברזיל.',
+            offAccents: 'INEGI דורש כתיב מדויק, כולל סימני הטעמה.',
+            offShort: 'יש להקליד לפחות 3 תווים; מספר לבדו צריך 5 ספרות (מיקוד או קוד INSEE).',
+            offFlanders: 'בבלגיה המקור הרשמי מכסה רק את פלנדריה.',
+            offHk: 'לא נמצא דבר, או שהשירות של הונג קונג אינו זמין: התשובה זהה בשני המקרים.',
+            offNoNumber: n => 'מספר ' + n + ' חסר ב-BAN',
+            offPrPlus: n => 'הנקודה המוצגת היא ה-PR עצמו, נותרו עוד ' + n + ' מ׳',
+            offPrUp: 'כיוון ה-PR העולה',
+            offPrDown: 'כיוון ה-PR היורד',
+            offPostcode: c => 'מיקוד ' + c,
+            hTypePr: '<tr><td><bdi>A9 PR 100</bdi></td><td>נקודת ייחוס בכביש בצרפת, לפי הכביש ומספר ה-PR (כשהמקורות הרשמיים מופעלים). קוד INSEE או מיקוד בן חמש ספרות נותן את היישובים.</td></tr>',
+            hSrcOff: 'המקורות הרשמיים, אם הם מופעלים, הם אלה ש-Waze אישר, ונקראים בזמן אמת: <bdi>BAN, ADMIN EXPRESS, BD TOPO (IGN, Licence Ouverte 2.0)</bdi> בצרפת, שמות מקומות <bdi>SSR (©Kartverket, CC BY)</bdi> בנורווגיה, <bdi>AGIV (Free Open Data Licence Flanders 1.2)</bdi>, ממשלת הונג קונג ו-<bdi>DATA.GOV.HK</bdi>, <bdi>INEGI</bdi> במקסיקו, <bdi>IBGE</bdi> בברזיל. הם מוצגים כדי לעזור למצוא מקום, ולעולם אינם מועתקים למפה. מבין השירותים האלה, רק זה של המדינה שבמפה מקבל את הטקסט שמוקלד.',
             gmapOpen: 'פתיחת המקום ב-Google Maps ‏(Alt+Enter)',
             gmapNone: 'תוצאה זו אינה מקושרת למקום של Google.',
             gmapUnknown: 'הקישור ל-Google אינו ידוע עד שהמקום נטען: Enter כדי לעבור אליו, ואז Alt+Enter.',
@@ -1545,8 +1648,6 @@
             srcTimeout: 'אין תגובה',
             srArrived: 'הגעתם: האובייקט נבחר.',
             urNoComments: 'לא ניתן היה לקרוא את השיחות של בקשות העדכון: חיפוש בטקסט שלהן עלול לפספס חלק.',
-            coNoDept: 'חברות: המחוז של המפה לא נמצא כאן (חוף, אגם…): הזיזו מעט את המפה.',
-            coClosed: 'סגור',
             edNoObj: 'אין לו דבר על המסך · פותח את הפרופיל',
             edTryProfile: 'פתיחת הפרופיל בשם המדויק הזה',
             hEdAll: 'נמצאים גם עורכים שאין להם דבר על המסך (חשבונות הפורום של Waze): לפי תחילת השם אחרי @ או במסנן העורכים, לפי השם המדויק ב-"הכול". השם פותח את הפרופיל.',
@@ -1674,13 +1775,11 @@
     const toucheK = () => estMac ? '⌘K' : 'Ctrl K';
 
     function lireOpts() {
-        const defaut = () => ({ google: true, discuss: true, entreprises: false, slash: true, bouton: true, fermer: false });
+        const defaut = () => ({ google: true, discuss: true, officiel: false, slash: true, bouton: true, fermer: false });
         try {
             const lu = JSON.parse(localStorage.getItem(OPTS_KEY) || '{}');
-            // Avant la 0.07.07, `entreprises` était vrai par défaut et s'enregistrait avec les autres réglages
-            // au premier changement de n'importe lequel : un `true` lu sans `entreprisesChoisi` n'est donc pas un
-            // choix de l'éditeur. On le coupe une fois ; seul un clic sur l'interrupteur le rallume.
-            if (lu && !lu.entreprisesChoisi) delete lu.entreprises;
+            // La recherche d'entreprises (Sirene), non accréditée par Waze, est retirée depuis la 0.13.00 : son réglage aussi.
+            if (lu) { delete lu.entreprises; delete lu.entreprisesChoisi; }
             return Object.assign(defaut(), lu);
         }
         catch (e) { return defaut(); }
@@ -2573,10 +2672,10 @@
     // =====================================================================
 
     const TITRE_GROUPE = { direct: 'gDirect', street: 'gStreet', address: 'gAddress', venue: 'gVenue', city: 'gCity', hazard: 'gHazard', editor: 'gEditor', google: 'gGoogle', discuss: 'gDiscuss', recent: 'gRecent',
-        closure: 'gClosure', mte: 'gMte', ur: 'gUR', rda: 'gRda', note: 'gNote', iga: 'gIga', company: 'gCompany' };
+        closure: 'gClosure', mte: 'gMte', ur: 'gUR', rda: 'gRda', note: 'gNote', iga: 'gIga', official: 'gOfficial' };
     const FILTRES = [
         { id: 'all', t: 'fAll' }, { id: 'street', t: 'fStreet' }, { id: 'address', t: 'fAddress' }, { id: 'venue', t: 'fVenue' },
-        { id: 'city', t: 'fCity' }, { id: 'closure', t: 'fClosure' }, { id: 'mte', t: 'fMte' }, { id: 'ur', t: 'fUR' }, { id: 'map', t: 'fMap' }, { id: 'editor', t: 'fEditor' }, { id: 'google', t: 'fGoogle' }, { id: 'discuss', t: 'fDiscuss' },
+        { id: 'city', t: 'fCity' }, { id: 'closure', t: 'fClosure' }, { id: 'mte', t: 'fMte' }, { id: 'ur', t: 'fUR' }, { id: 'map', t: 'fMap' }, { id: 'editor', t: 'fEditor' }, { id: 'official', t: 'fOfficial' }, { id: 'google', t: 'fGoogle' }, { id: 'discuss', t: 'fDiscuss' },
     ];
 
     // Ce qui est tapé et qui désigne déjà un endroit : aucun index, aucun réseau.
@@ -2642,11 +2741,12 @@
                 return out;
             }
         }
-        const plus = olcLire(q.split(/\s+/)[0], centre);
+        // « PR23+456 A9 » a l'allure d'un Plus Code : un point de repère d'abord (audit 0.13 n° M3).
+        const plus = prLire(q) ? null : olcLire(q.split(/\s+/)[0], centre);
         if (plus) { pt(fmt(plus[1], plus[0]), t('kPlus'), plus[1], plus[0]); return out; }
 
         // ID : un nombre, une liste de nombres, ou un ID de lieu à trois parties.
-        // 14 chiffres : un SIRET, pas un ID d'objet (les ID de segment ont 9 chiffres au plus aujourd'hui).
+        // 14 chiffres : pas un ID d'objet (les ID de segment ont 9 chiffres au plus aujourd'hui).
         const idsNum = /^\s*\d{3,}(\s*,\s*\d{3,})*\s*$/.test(q) && !/^\s*\d{14}\s*$/.test(q) ? q.split(',').map(s => +s.trim()) : null;
         const idLieu = /^\s*\d+\.\d+\.\d+\s*$/.test(q) ? q.trim() : null;
         if (!idsNum && !idLieu) return out;
@@ -3167,22 +3267,12 @@
         return out;
     }
 
-    // ⑧ Les entreprises françaises (demande de l'auteur, 30/10/2026) : l'API Recherche d'entreprises de
-    // l'État (recherche-entreprises.api.gouv.fr, données Sirene de l'INSEE, sans clé). SEULEMENT quand la
-    // carte est en France. Mesuré le 30/10/2026 :
-    //  · la recherche nationale classe mal (« boulangerie montpellier » ⇒ Châteaurenard en tête) ; filtrée
-    //    par DÉPARTEMENT elle est juste (Paul au Polygone, Boulangerie du Coin…), et chaque établissement
-    //    porte adresse et coordonnées ;
-    //  · `near_point` refuse un texte (400) mais, sans texte, rend les établissements autour d'un point :
-    //    le premier donne le code commune, donc le département — et son absence dit « pas en France ».
-    //    Rayon de 2 km : à 5 km, le centre de Genève trouvait la Haute-Savoie ; à 2 km, rien, alors que la
-    //    Lozère rurale, la haute Maurienne et la pointe du Finistère répondent encore.
-    // La CSP de WME interdit fetch vers un autre domaine : GM_xmlhttpRequest, avec son @connect.
-    const API_ENT = 'https://recherche-entreprises.api.gouv.fr';
-    const gmJson = url => new Promise((res, rej) => {
+    // ⑧ Les services extérieurs. La CSP de WME interdit fetch vers un autre domaine : GM_xmlhttpRequest, avec
+    // son @connect. (La recherche d'entreprises, données Sirene, a été retirée en 0.13.00 : Waze ne l'accrédite pas.)
+    const gmJson = (url, delai) => new Promise((res, rej) => {
         if (typeof GM_xmlhttpRequest !== 'function') { rej(new Error('GM_xmlhttpRequest absent')); return; }
         GM_xmlhttpRequest({
-            method: 'GET', url, timeout: 8000, headers: { Accept: 'application/json' },
+            method: 'GET', url, timeout: delai || 8000, headers: { Accept: 'application/json' },
             onload: r => {
                 if (r.status < 200 || r.status >= 300) { rej(new Error('HTTP ' + r.status)); return; }
                 try { res(JSON.parse(r.responseText)); } catch (e) { rej(e); }
@@ -3190,7 +3280,7 @@
             onerror: () => rej(new Error('réseau')), ontimeout: () => rej(new Error('délai')),
         });
     });
-    // Un premier tri sans réseau : la métropole et la Corse, les cinq DROM. Le département tranche ensuite.
+    // Un premier tri sans réseau : la métropole et la Corse, les cinq DROM.
     const EMPRISES_FR = [[-5.3, 41.3, 9.7, 51.2], [-61.9, 15.8, -61.0, 16.6], [-61.3, 14.3, -60.8, 14.9],
         [-54.7, 2.0, -51.5, 5.9], [55.1, -21.5, 55.9, -20.8], [44.9, -13.1, 45.4, -12.6]];
     const enFranceGrossier = c => EMPRISES_FR.some(b => c[0] >= b[0] && c[0] <= b[2] && c[1] >= b[1] && c[1] <= b[3]);
@@ -3198,81 +3288,327 @@
     // « En France seulement » doit être VRAI (audit 0.07 n° 4) : le rectangle de la métropole couvre aussi
     // Barcelone, Bruxelles, Zurich, Milan et Monaco. Dans ce rectangle, le pays de la carte est demandé au
     // SDK (`Countries.getTopCountry()`, mesuré le 01/11/2026 : `abbr: 'FR'` à Montpellier) ; les DROM ont
-    // des rectangles sans voisin. Pays inconnu ⇒ rien n'est envoyé.
+    // des rectangles sans voisin, sauf la Guyane. Pays inconnu ⇒ rien n'est envoyé.
     async function carteEnFrance(c) {
         if (!c || !enFranceGrossier(c)) return false;
-        if (!dansRect(c, EMPRISES_FR[0])) return true;
-        try { const p = await sdk.DataModel.Countries.getTopCountry(); return !!p && p.abbr === 'FR'; } catch (e) { return false; }
+        const drom = !dansRect(c, EMPRISES_FR[0]);
+        // Le rectangle de la Guyane déborde sur Oiapoque (Brésil) et Albina (Suriname) : audit 0.13 n° M6.
+        try { const p = await sdk.DataModel.Countries.getTopCountry(); return drom ? !(p && /^(BR|SR|NS)$/.test(p.abbr)) : !!p && p.abbr === 'FR'; } catch (e) { return drom; }
     }
-    // La position envoyée est arrondie à 0,01° (≈ 1 km) : assez pour trouver le département dans un rayon de
-    // 2 km, sans livrer le point exact (audit 0.07 n° 4 ; le centre de la maille de 0,05° pouvait tomber à
-    // 3,9 km du point et fabriquer de faux « hors de France »).
-    const departements = new Map();    // position arrondie (≈ 1 km) → code du département
-    async function departementDe(c) {
-        if (!(await carteEnFrance(c))) return null;
-        const arr = c.map(x => Math.round(x * 100) / 100), cle = arr.map(x => x.toFixed(2)).join(',');
-        if (departements.has(cle)) return departements.get(cle);
-        const j = await gmJson(API_ENT + '/near_point?lat=' + arr[1].toFixed(2) + '&long=' + arr[0].toFixed(2) + '&radius=2&per_page=1');
-        const r = (j.results || [])[0], m = r && ((r.matching_etablissements || [])[0] || r.siege);
-        const commune = m && String(m.commune || '');
-        const dep = /^97\d/.test(commune) ? commune.slice(0, 3) : /^(\d{2}|2[AB])/.test(commune) ? commune.slice(0, 2) : null;
-        // Un « inconnu » (étang, littoral) n'est PAS mis en mémoire : il resterait faux toute la session.
-        if (dep) departements.set(cle, dep);
-        return dep;
+    // ⑧ bis Les sources OFFICIELLES accréditées par Waze (demande de l'auteur, 29/12/2026). Seules celles que
+    // cite la page « Map Data Attribution » (support.google.com/waze/answer/12075833, relue le 29/12/2026) :
+    //  FR  BAN ; ADMIN EXPRESS et BD TOPO (IGN), en AFFICHAGE seulement : on y va, on ne recopie rien ;
+    //  NO  noms de lieux SSR (Kartverket) ; BE  AGIV, la Flandre seule ; HK  HKSAR ; MX  INEGI ; BR  IBGE.
+    // Éteintes par défaut (doctrine France § 3.1 : rien ne part vers un tiers sans un geste de l'éditeur), et
+    // seul le service du pays de la carte est interrogé. Tous répondent sans clé. Mesuré le 29/12/2026 :
+    //  · BAN : `lat`/`lon` ne rapprochent rien (« rue de la gare » près de Montpellier ⇒ La Réunion, Niort) ⇒
+    //    sans résultat proche, seconde demande avec le nom de la ville de la carte ;
+    //  · BD TOPO (index poi) : là, `lat`/`lon` comptent (« mairie » ⇒ Montpellier, Castelnau, Lattes) ;
+    //  · ADMIN EXPRESS n'a qu'UN code postal par commune (34070 ⇒ Cébazan, dont c'est le code INSEE, jamais
+    //    Montpellier) ⇒ les communes d'un code postal viennent des adresses de la BAN qui le portent ;
+    //  · Flandre : le service rend aussi Bruxelles, d'une AUTRE source (`urbis_…`), non accréditée ⇒ écartée ;
+    //  · Hong Kong : « rien trouvé » arrive en HTTP 500 ; positions en grille HK1980 ;
+    //  · INEGI : accents exigés (« cancun » ne trouve pas Cancún) ; « san juan » = 2 189 localités, 630 Ko ;
+    //  · IBGE : pas de recherche par nom ⇒ la liste des 5 571 communes (2,4 Mo) est lue une fois par session.
+    const API_IGN = 'https://data.geopf.fr/geocodage/search?';
+    const WFS_IGN = 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json';
+    const SRC_BAN = 'BAN', SRC_TOPO = 'BD TOPO, IGN', SRC_ADMIN = 'ADMIN EXPRESS, IGN';
+    const OFF_PROCHE_M = 30000;    // en deçà, la BAN a trouvé « ici » : pas de seconde demande
+    const OFF_MAX = 50;
+    const officielCache = new Map();
+    async function offJson(url, delai) {
+        let j = lireCache(officielCache, url);
+        if (!j) { j = await gmJson(url, delai); ecrireCache(officielCache, url, j); }
+        return j;
     }
-    // Les noms arrivent en CAPITALES : « Mcdonald'S », « Sncf », « Rue De La » (audit 0.07 n° 25) ⇒ pas de
-    // majuscule après « 's », mots outils en minuscules (sauf en tête), sigles sans voyelle gardés.
-    const MOTS_OUTILS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'en', 'sur', 'au', 'aux', 'a', 'à', 'd', 'l', 'par', 'pour']);
-    const casse = a => String(a || '').toLowerCase().replace(/[\p{L}\p{N}]+/gu, (mot, i, tout) => {
-        const avant = tout[i - 1] || '';
-        if (/['’]/.test(avant) && mot === 's') return mot;
-        if (mot.length >= 2 && !/[aeiouyàâäéèêëîïôöùûüÿœæ\d]/.test(mot)) return mot.toUpperCase();
-        if (i > 0 && MOTS_OUTILS.has(mot) && !/[(\-/]/.test(avant)) return mot;
-        return mot.charAt(0).toUpperCase() + mot.slice(1);
-    });
-    const SIRET_RE = /^\d{14}$/, SIREN_RE = /^\d{9}$/;
-    const groupeSiret = s => String(s).replace(/^(\d{3})(\d{3})(\d{3})(\d{5})?$/, (m, a, b, c, d) => [a, b, c, d].filter(Boolean).join(' '));
-    const entreprisesCache = new Map();
-    async function chercherEntreprises(q, filtre, centre) {
-        if (!opts.entreprises || (filtre !== 'all' && filtre !== 'venue') || q.startsWith('@')) return [];
-        const brut = q.replace(/\s/g, '');
-        // Un SIRET (14 chiffres) ou un SIREN (9) se cherche partout, SANS position : il est testé avant
-        // tout appel de localisation (audit 0.07 n° 4 et 15).
-        const numero = SIRET_RE.test(brut) || SIREN_RE.test(brut);
-        if (!numero && q.trim().length < 3) return [];
-        const dep = numero ? null : await departementDe(centre);
-        if (!dep && !numero) {
-            // En France mais département introuvable : on le dit dans l'onglet Lieux (sinon « rien » sans raison).
-            const out = [];
-            if (filtre === 'venue' && centre && enFranceGrossier(centre) && opts.entreprises) out.note = t('coNoDept');
-            return out;
-        }
-        const url = API_ENT + '/search?q=' + encodeURIComponent(numero ? brut : sansGuillemets(q)) + (dep ? '&departement=' + dep : '') + '&per_page=10';
-        let j = lireCache(entreprisesCache, url);
-        if (!j) { j = await gmJson(url); ecrireCache(entreprisesCache, url, j); }
-        const { requete, jetons } = preparer(q);
+
+    // « A9 PR 100 », « D986 PR12+300 », « RN 7 pk 3 », « PR 12 D986 » : une route numérotée et un point de repère.
+    function prLire(q) {
+        const ROUTE = '(?:R\\s?)?([ANDM])\\s?-?\\s?0*(\\d{1,4})((?:[A-Z]\\d{0,2}){0,2})', PR = 'P\\.?[RK]\\.?\\s*(\\d{1,4})(?:\\s*\\+\\s*(\\d{1,4}))?';
+        const s = String(q || '').trim().toUpperCase();
+        let m = new RegExp('^' + ROUTE + '\\s*[,-]?\\s+' + PR + '$').exec(s), r = null;
+        if (m) r = { l: m[1], n: m[2], x: m[3], pr: m[4], plus: m[5] };
+        else if ((m = new RegExp('^' + PR + '\\s*[,-]?\\s+' + ROUTE + '$').exec(s))) r = { l: m[3], n: m[4], x: m[5], pr: m[1], plus: m[2] };
+        if (!r) return null;
+        // Une départementale passée à une métropole a changé de lettre (D986 → M986) : les deux sont demandées.
+        const lettres = r.l === 'D' ? ['D', 'M'] : r.l === 'M' ? ['M', 'D'] : [r.l];
+        return { routes: lettres.map(l => l + r.n + (r.x || '')), pr: String(Number(r.pr)), plus: Number(r.plus) || 0 };
+    }
+
+    // gpLu : ces lignes ne sont pas des lieux Waze, aucun rattachement Google n'est à attendre.
+    const offLigne = (k, f, label, sub, s, lon, lat, zoom, plus) => Object.assign({ g: 'official', k, f, label, gpLu: true, sub: sub.filter(Boolean).join(' · '), score: s,
+        cible: { lon, lat, zoom }, geo: [{ type: 'Point', coordinates: [lon, lat] }] }, plus || {});
+    // Le tracé d'aperçu n'accepte que des polygones simples : un MultiPolygon est ouvert en morceaux.
+    const morceaux = g => !g ? [] : g.type === 'MultiPolygon' ? g.coordinates.map(c => ({ type: 'Polygon', coordinates: c })) : g.type === 'Polygon' ? [g] : [];
+    function offContour(l, g) {
+        const m = morceaux(g), b = emprise(m);
+        if (!b) return l;
+        l.cible = Object.assign({}, l.cible, { bbox: b, zoomMin: 8 });
+        if (!coordOk(l.cible.lat, l.cible.lon)) { l.cible.lon = (b[0] + b[2]) / 2; l.cible.lat = (b[1] + b[3]) / 2; }
+        l.geo = m;
+        return l;
+    }
+
+    // Les points de repère : « G » et « D » sont les deux chaussées ; la droite va dans le sens des PR croissants.
+    function offLignesPr(j, d) {
         const out = [];
-        for (const r of j.results || []) {
-            // Par numéro, un établissement FERMÉ est montré (et dit fermé) : le cacher faisait croire à un
-            // numéro inconnu. Par nom, seuls les établissements actifs.
-            const tous = (r.matching_etablissements && r.matching_etablissements.length ? r.matching_etablissements : [r.siege]).filter(Boolean);
-            const ets = numero ? tous : tous.filter(m => m.etat_administratif === 'A');
-            for (const m of ets.slice(0, 3)) {
-                const lat = parseFloat(m.latitude), lon = parseFloat(m.longitude);
-                if (!coordOk(lat, lon)) continue;
-                const enseigne = (m.liste_enseignes || [])[0] || m.nom_commercial || '';
-                const nom = casse(enseigne || r.nom_complet);
-                // Un nom se note comme ailleurs, l'adresse en contexte ; sans aucun mot commun, la société
-                // tombe (audit 0.07 n° 14 : `|| 1` gardait des sociétés trouvées par leurs dirigeants).
-                const s = numero ? 50 : score(jetons, motsDe(nom + ' ' + (r.nom_complet || '')), norm(nom), requete, motsDe(m.adresse || ''), aParen(nom));
-                if (!s) continue;
-                out.push({ g: 'company', k: 'company', label: nom, score: s,
-                    sub: [enseigne && casse(r.nom_complet) !== nom ? casse(r.nom_complet) : '', casse(m.adresse), 'SIRET ' + groupeSiret(m.siret),
-                        m.etat_administratif !== 'A' ? t('coClosed') : ''].filter(Boolean).join(' · '),
-                    cible: { lon, lat, zoom: 18 }, geo: [{ type: 'Point', coordinates: [lon, lat] }] });
-            }
+        for (const x of (j && j.features) || []) {
+            const p = x.properties || {}, c = x.geometry && x.geometry.coordinates;
+            if (!c || !coordOk(c[1], c[0]) || !/^PR/.test(p.type_de_pr || '')) continue;
+            const date = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.date_de_confirmation || p.date_modification || '');
+            out.push(offLigne('pr', 'official', p.route + ' PR ' + p.numero, [
+                d.plus ? t('offPrPlus', d.plus) : '', p.cote === 'D' ? t('offPrUp') : p.cote === 'G' ? t('offPrDown') : '',
+                [p.gestionnaire, p.code_insee_du_departement && '(' + p.code_insee_du_departement + ')'].filter(Boolean).join(' '),
+                SRC_TOPO + (date ? ' ' + date[3] + '/' + date[2] + '/' + date[1] : '')], 60, c[0], c[1], 17, { parDistance: true }));
         }
         return out;
+    }
+    async function offPr(d) {
+        const cql = 'route IN (' + d.routes.map(r => "'" + r + "'").join(',') + ") AND numero='" + d.pr + "'";
+        return offLignesPr(await offJson(WFS_IGN + '&COUNT=300&TYPENAMES=BDTOPO_V3:point_de_repere&CQL_FILTER=' + encodeURIComponent(cql)), d);
+    }
+
+    // Une réponse de la BAN : numéros, voies, lieux-dits et communes. Tous les mots doivent s'y retrouver :
+    // la BAN, elle, propose « Rue Chevalier de la Barre » pour « rue de la gare lunel ».
+    // Un numéro que la BAN n'a pas : elle rend la voie seule. On la garde, et on le DIT (audit 0.13 n° O2).
+    function offLignesBan(j, q) {
+        const { requete, jetons } = preparer(q), out = [];
+        const num = /^\s*(\d{1,4}(?:[a-z]|\s?(?:bis|ter|quater))?)\s*,?\s+(\S+\s+\S.*)$/i.exec(q);
+        // « 8 mai 1945 » est une date, pas le numéro 8.
+        const sansNum = num && !/^(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\b/i.test(num[2]) ? preparer(num[2]) : null;
+        for (const x of (j && j.features) || []) {
+            const p = x.properties || {}, c = x.geometry && x.geometry.coordinates;
+            if (!c || !coordOk(c[1], c[0]) || !p.name) continue;
+            const commune = p.type === 'municipality';
+            let s = score(jetons, motsDe(p.name), norm(p.name), requete, motsDe([p.postcode, p.city, p.context].join(' ')), aParen(p.name)), absent = false;
+            // « 34 rue… » : 34 se retrouvait dans le département, et la voie passait pour avoir ce numéro.
+            if (p.type === 'street' && sansNum && !norm(p.name).split(' ').includes(norm(num[1]))) {
+                s = score(sansNum.jetons, motsDe(p.name), norm(p.name), sansNum.requete, motsDe([p.postcode, p.city, p.context].join(' ')), aParen(p.name));
+                absent = !!s;
+            }
+            if (!s) continue;
+            const dep = String(p.context || '').split(',').slice(0, 2).map(y => y.trim()).filter(Boolean).reverse();
+            const ou = dep.length === 2 ? dep[0] + ' (' + dep[1] + ')' : dep.join('');
+            out.push(commune
+                ? offLigne('city', 'city', p.name, ['INSEE ' + p.citycode, ou, SRC_BAN], s, c[0], c[1], 14, { insee: p.citycode })
+                : offLigne('address', p.type === 'street' ? 'street' : 'address', p.name, [absent ? t('offNoNumber', num[1]) : '', [p.postcode, p.city].filter(Boolean).join(' '), ou, SRC_BAN], s, c[0], c[1], p.type === 'housenumber' ? 19 : 17, absent ? { absent } : null));
+        }
+        return out;
+    }
+    // Le numéro existe quelque part : parmi les voies qui ne l'ont pas, seules restent celles d'ICI (sinon la rue
+    // de la ville affichée disparaissait derrière des homonymes à 200 km), sauf si le numéro est trouvé tout près.
+    const sansAbsents = (l, centre) => {
+        const proche = x => metres(centre, [x.cible.lon, x.cible.lat]) < OFF_PROCHE_M, nums = l.filter(x => x.f === 'address' && !x.absent);
+        if (!nums.length) return l;
+        return l.filter(x => !x.absent || (proche(x) && !nums.some(y => proche(y) && norm(y.label).endsWith(norm(x.label)))));
+    };
+    function offLignesPoi(j, q) {
+        const { requete, jetons } = preparer(q), out = [];
+        for (const x of (j && j.features) || []) {
+            const p = x.properties || {}, c = x.geometry && x.geometry.coordinates, cat = p.category || [];
+            // Les communes viennent de la BAN ; un objet sans nom porte celui de sa classe.
+            if (!c || !coordOk(c[1], c[0]) || !p.toponym || cat.includes('administratif') || /^zone d.activité ou d.intérêt$/i.test(p.toponym)) continue;
+            const ville = (p.city || [])[0] || '';
+            const s = score(jetons, motsDe(p.toponym), norm(p.toponym), requete, motsDe([ville, ...cat, ...(p.postcode || [])].join(' ')), aParen(p.toponym));
+            if (s) out.push(offLigne('venue', 'venue', p.toponym, [cat[0], ville, SRC_TOPO], s, c[0], c[1], 16));
+        }
+        return out;
+    }
+    // Paris, Lyon et Marseille : la BAN rend le code de l'ARRONDISSEMENT, qui n'est pas une commune d'ADMIN EXPRESS
+    // (« 13008 » ne donnait qu'Aurons, audit 0.13 n° O1). Bornes exactes : 13200 (Arles) et 69380 sont des codes postaux.
+    const communeDe = c => /^751(0[1-9]|1\d|20)$/.test(c) ? '75056' : /^6938[1-9]$/.test(c) ? '69123' : /^132(0[1-9]|1[0-6])$/.test(c) ? '13055' : c;
+    const wfsCommunes = codes => offJson(WFS_IGN + '&COUNT=60&TYPENAMES=ADMINEXPRESS-COG-CARTO.LATEST:commune&PROPERTYNAME=nom_officiel,code_insee,geometrie&CQL_FILTER=' +
+        encodeURIComponent('code_insee IN (' + codes.map(c => "'" + c + "'").join(',') + ')'));
+
+    async function offFrance(q, centre, pannes) {
+        const pr = prLire(q);
+        if (pr) return offPr(pr);
+        const texte = sansGuillemets(q).slice(0, 180), code = texte.toUpperCase();
+        // Un code INSEE ou un code postal : les communes, avec leur contour.
+        if (/^(\d{5}|2[AB]\d{3})$/.test(code)) {
+            const insee = communeDe(code), codes = [insee];
+            if (/^\d{5}$/.test(code)) try {
+                const j = await offJson(API_IGN + 'index=address&limit=50&q=' + code);   // 50 : le maximum du service ; 80200 = 35 communes
+                for (const x of j.features || []) {
+                    const c = communeDe(String(x.properties.citycode || ''));
+                    if (c && x.properties.postcode === code && !codes.includes(c)) codes.push(c);
+                }
+            } catch (e) { pannes.push([SRC_BAN, e]); }
+            const j = await wfsCommunes(codes);
+            return ((j && j.features) || []).map(x => offContour(offLigne('city', 'city', x.properties.nom_officiel,
+                ['INSEE ' + x.properties.code_insee, x.properties.code_insee === insee ? '' : t('offPostcode', code), SRC_ADMIN],
+                x.properties.code_insee === insee ? 51 : 50, NaN, NaN, 13), x.geometry)).filter(l => l.cible.bbox);
+        }
+        const pos = 'lat=' + centre[1].toFixed(2) + '&lon=' + centre[0].toFixed(2);
+        const ban = async () => {
+            const url = x => API_IGN + 'index=address&limit=20&q=' + encodeURIComponent(x.slice(0, 180));
+            const l = offLignesBan(await offJson(url(texte)), q);
+            if (l.some(x => metres(centre, [x.cible.lon, x.cible.lat]) < OFF_PROCHE_M)) return sansAbsents(l, centre);
+            let ville = '';
+            try { const v = await sdk.DataModel.Cities.getTopCity(); ville = String((v && v.name) || '').replace(/\(.*?\)/g, ' ').trim(); } catch (e) { logUneFois('topcity', 'ville de la carte : ' + e.message); }
+            if (!ville || norm(texte).includes(norm(ville))) return sansAbsents(l, centre);
+            const vus = new Set(l.map(x => x.label + '|' + x.sub));
+            return sansAbsents(l.concat(offLignesBan(await offJson(url(texte + ' ' + ville)), q).filter(x => !vus.has(x.label + '|' + x.sub))), centre);
+        };
+        const [a, b] = await Promise.allSettled([ban(), offJson(API_IGN + 'index=poi&limit=20&' + pos + '&q=' + encodeURIComponent(texte)).then(j => offLignesPoi(j, q))]);
+        if (a.status === 'rejected' && b.status === 'rejected') throw a.reason;
+        if (a.status === 'rejected') pannes.push([SRC_BAN, a.reason]);
+        if (b.status === 'rejected') pannes.push([SRC_TOPO, b.reason]);
+        const out = (a.value || []).concat(b.value || []);
+        // Le contour des trois communes les mieux notées, en une demande.
+        const communes = out.filter(l => l.insee).sort((x, y) => y.score - x.score).slice(0, 3);
+        if (communes.length) try {
+            const j = await wfsCommunes(communes.map(l => l.insee));   // « lyon 3e » garde son point : pas le contour de tout Lyon
+            for (const l of communes) {
+                const x = (j.features || []).find(y => y.properties.code_insee === l.insee);
+                if (x) { offContour(l, x.geometry); l.sub += ', ' + SRC_ADMIN; }
+            }
+        } catch (e) { pannes.push([SRC_ADMIN, e]); }
+        return out;
+    }
+
+    function offLignesNorvege(j, q) {
+        const { requete, jetons } = preparer(q), out = [];
+        for (const x of (j && j.navn) || []) {
+            const nom = x['skrivemåte'], p = x.representasjonspunkt || {}, lon = p['øst'], lat = p.nord;
+            if (!nom || !coordOk(lat, lon)) continue;
+            const kom = (x.kommuner || []).map(k => k.kommunenavn).join(', ');
+            const s = score(jetons, motsDe(nom), norm(nom), requete, motsDe(kom + ' ' + x.navneobjekttype), aParen(nom));
+            if (s) out.push(offLigne('venue', 'venue', nom, [x.navneobjekttype, kom, 'SSR, Kartverket'], s, lon, lat, 15));
+        }
+        return out;
+    }
+    async function offNorvege(q) {
+        const url = x => 'https://ws.geonorge.no/stedsnavn/v1/navn?treffPerSide=30&utkoordsys=4258&sok=' + encodeURIComponent(x), s = sansGuillemets(q);
+        let j = await offJson(url(s.replace(/\*/g, '') + '*'));
+        // « tromso » ne trouve Tromsø qu'en recherche approchée.
+        if (!(j.navn || []).length) j = await offJson(url(s) + '&fuzzy=true');
+        return offLignesNorvege(j, q);
+    }
+
+    function offLignesFlandre(j, q) {
+        const { requete, jetons } = preparer(q), out = [];
+        for (const x of (j && j.LocationResult) || []) {
+            const p = x.Location || {}, nom = x.FormattedAddress;
+            // Bruxelles et la Wallonie viennent d'autres registres (Urbis…), que la page de Waze ne cite pas.
+            if (!nom || !coordOk(p.Lat_WGS84, p.Lon_WGS84) || !/^basisregisters/.test(x.LocationType || '')) continue;
+            const s = score(jetons, motsDe(nom), norm(nom), requete, null, aParen(nom));
+            if (s && /gemeente/.test(x.LocationType)) out.push(offLigne('city', 'city', nom, ['AGIV, Vlaanderen'], s, p.Lon_WGS84, p.Lat_WGS84, 13));
+            else if (s) out.push(offLigne('address', x.Housenumber ? 'address' : 'street', nom, ['AGIV, Vlaanderen'], s, p.Lon_WGS84, p.Lat_WGS84, x.Housenumber ? 19 : 17));
+        }
+        return out;
+    }
+    const offFlandre = async q => offLignesFlandre(await offJson('https://geo.api.vlaanderen.be/geolocation/v4/Location?c=20&q=' + encodeURIComponent(sansGuillemets(q))), q);
+
+    // Grille HK1980 (Transverse Mercator, ellipsoïde International 1910) vers WGS84 : projection inverse, puis
+    // le décalage constant du Lands Department (−5,5″ ; +8,8″). Contrôlé au banc contre geodetic.gov.hk.
+    function hk1980(x, y) {
+        const a = 6378388, e2 = 6.722670022e-3, r = Math.PI / 180, lat0 = (22 + 18 / 60 + 43.68 / 3600) * r, lon0 = (114 + 10 / 60 + 42.8 / 3600) * r;
+        const M = p => a * ((1 - e2 / 4 - 3 * e2 * e2 / 64) * p - 3 / 8 * (e2 + e2 * e2 / 4) * Math.sin(2 * p) + 15 / 256 * e2 * e2 * Math.sin(4 * p));
+        const cible = M(lat0) + (y - 819069.8), dx = x - 836694.05;
+        let p = lat0;
+        for (let i = 0; i < 6; i++) p += (cible - M(p)) / (a * (1 - e2));
+        const s2 = Math.sin(p) ** 2, nu = a / Math.sqrt(1 - e2 * s2), rho = a * (1 - e2) / Math.pow(1 - e2 * s2, 1.5), tn = Math.tan(p);
+        const lat = p - tn * dx * dx / (2 * rho * nu);
+        const lon = lon0 + dx / (nu * Math.cos(p)) - dx ** 3 / (6 * nu ** 3 * Math.cos(p)) * (nu / rho + 2 * tn * tn);
+        return [lon / r + 8.8 / 3600, lat / r - 5.5 / 3600];
+    }
+    const CJK = /[\u3400-\u9fff]/;
+    function offLignesHongKong(j, q) {
+        const { requete, jetons } = preparer(q), zh = CJK.test(q), out = [], vus = new Set();
+        for (const x of Array.isArray(j) ? j : []) {
+            const nom = (zh ? x.nameZH || x.nameEN : x.nameEN || x.nameZH) || '';
+            const adr = String((zh ? x.addressZH : x.addressEN) || '').replace(/\s+/g, ' ').trim(), quartier = zh ? x.districtZH : x.districtEN;
+            if (!nom || !(x.x > 790000 && x.x < 880000 && x.y > 790000 && x.y < 860000)) continue;
+            // Le chinois n'a pas d'espaces entre les mots : c'est le service qui juge, on ne refiltre pas.
+            const s = zh ? (nom === q.trim() ? 9 : nom.includes(q.trim()) ? 4 : 2) : score(jetons, motsDe(nom + ' ' + adr), norm(nom), requete, motsDe(quartier), aParen(nom));
+            const [lon, lat] = hk1980(x.x, x.y), cle = nom + '|' + adr + '|' + lat.toFixed(3) + lon.toFixed(3);
+            if (!s || vus.has(cle)) continue;
+            vus.add(cle);
+            out.push(offLigne('venue', adr ? 'address' : 'venue', nom, [adr === nom ? '' : adr, quartier, 'HKSAR, DATA.GOV.HK'], s, lon, lat, 18));
+        }
+        return out;
+    }
+    async function offHongKong(q) {
+        try { return offLignesHongKong(await offJson('https://www.map.gov.hk/gs/api/v1.0.0/locationSearch?q=' + encodeURIComponent(sansGuillemets(q))), q); }
+        catch (e) { if (e.message === 'HTTP 500') { logUneFois('hk500', 'Hong Kong : HTTP 500, lu comme « rien trouvé »'); return Object.assign([], { raison: t('offHk') }); } throw e; }
+    }
+
+    const ETATS_MX = ['', 'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Coahuila', 'Colima', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Durango', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'México', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas'];
+    function offLignesMexique(j, q) {
+        const { requete, jetons } = preparer(q), out = [];
+        for (const x of (j && j.datos) || []) {
+            const lat = parseFloat(x.latitud), lon = parseFloat(x.longitud), etat = ETATS_MX[Number(x.cve_ent)] || '';
+            if (!x.nomgeo || !coordOk(lat, lon)) continue;
+            const s = score(jetons, motsDe(x.nomgeo), norm(x.nomgeo), requete, motsDe(etat), aParen(x.nomgeo));
+            // À nom égal, la localité la plus peuplée d'abord (8 « Tulum » : la ville avant les hameaux).
+            if (s) out.push(offLigne('city', 'city', x.nomgeo, [etat, 'INEGI'], s + Math.log10(1 + (Number(x.pob_total) || 0)) * 0.1, lon, lat, x.ambito === 'URBANO' ? 14 : 16));
+        }
+        return out;
+    }
+    const offMexique = async q => offLignesMexique(await offJson('https://gaia.inegi.org.mx/wscatgeo/v2/localidades/buscar/' + encodeURIComponent(sansGuillemets(q).replace(/[/\\?#%]/g, ' '))), q);
+
+    let communesBr = null;    // la PROMESSE de [{ id, nom, uf }] : une seule lecture par session, même en tapant vite
+    function offCommunesBr(liste, q) {
+        const { requete, jetons } = preparer(q), out = [];
+        for (const c of liste) {
+            const s = score(jetons, c.mots || (c.mots = motsDe(c.nom)), c.plein || (c.plein = norm(c.nom)), requete, [c.uf.toLowerCase()], aParen(c.nom));
+            if (s) out.push({ c, s });
+        }
+        return out.sort((a, b) => b.s - a.s).slice(0, 5);
+    }
+    async function offBresil(q, centre, pannes) {
+        const IBGE = 'https://servicodados.ibge.gov.br/api/';
+        if (!communesBr) {
+            communesBr = gmJson(IBGE + 'v1/localidades/municipios?view=nivelado', 25000).then(j => j.map(m => ({ id: m['municipio-id'], nom: m['municipio-nome'], uf: String(m['UF-sigla'] || '') })));
+            communesBr.catch(() => { communesBr = null; });   // un échec ne se garde pas
+        }
+        const l = offCommunesBr(await communesBr, q);
+        const r = await Promise.allSettled(l.map(({ c, s }) => offJson(IBGE + 'v3/malhas/municipios/' + c.id + '?formato=application/vnd.geo%2Bjson&qualidade=intermediaria')
+            .then(j => offContour(offLigne('city', 'city', c.nom, [c.uf, 'IBGE'], s, NaN, NaN, 13), ((j.features || [])[0] || {}).geometry))));
+        const ko = r.filter(x => x.status === 'rejected');
+        if (ko.length && ko.length === r.length) throw ko[0].reason;
+        if (ko.length) pannes.push(['IBGE', ko[0].reason]);
+        return r.filter(x => x.status === 'fulfilled' && x.value.cible.bbox).map(x => x.value);
+    }
+
+    const OFFICIELS = { FR: offFrance, NO: offNorvege, BE: offFlandre, HK: offHongKong, MX: offMexique, BR: offBresil };
+    async function paysOfficiel(c) {
+        if (!c) return null;
+        if (await carteEnFrance(c)) return 'FR';
+        try { const p = await sdk.DataModel.Countries.getTopCountry(); return (p && p.abbr) || null; } catch (e) { return null; }
+    }
+    // Ces services cherchent dans tout un pays : à nom égal, « Mairie » (Morbihan) passait devant la mairie de
+    // la ville affichée. Un point éloigné recule, jusqu'à 3,3 points à 50 km : plus que l'écart entre un nom
+    // identique et un nom qui commence pareil (3), moins qu'un mot trouvé ou non dans une recherche précise.
+    // Une commune (on la cherche de loin) et un point de repère (déjà rangé par distance) ne reculent pas.
+    const reculOfficiel = (l, centre) => l.f === 'city' || l.parDistance ? l.score
+        : Math.max(0.1, l.score - Math.min(3.3, metres(centre, [l.cible.lon, l.cible.lat]) / 1000 * 0.066));
+    function rangerOfficiel(l, centre) {
+        for (const x of l) x.score = reculOfficiel(x, centre);
+        const d = x => metres(centre, [x.cible.lon, x.cible.lat]);
+        return l.sort((a, b) => (a.parDistance ? 0 : b.score - a.score) || d(a) - d(b)).slice(0, OFF_MAX);
+    }
+    async function chercherOfficiel(q, filtre, centre) {
+        const pays = await paysOfficiel(centre), service = Object.prototype.hasOwnProperty.call(OFFICIELS, pays) ? OFFICIELS[pays] : null;
+        if (!service) {
+            const vide = [];
+            if (filtre === 'official') vide.raison = t('offNoCountry');
+            return vide;
+        }
+        const pannes = [];
+        let l = await service(q, centre, pannes);
+        // Avant le tri par onglet, et jamais sur une saisie déjà accentuée (audit 0.13 n° M2).
+        const nu = norm(sansGuillemets(q)), sansNom = !/[áéíóúü]/i.test(sansGuillemets(q)) && !l.some(x => norm(x.label).startsWith(nu));
+        const raison = filtre !== 'official' || l.length ? '' : l.raison || (pays === 'BE' ? t('offFlanders') : '');
+        if (filtre !== 'all' && filtre !== 'official') l = l.filter(x => x.f === filtre);
+        l = rangerOfficiel(l, centre);
+        // Une source sur deux en panne : le reste s'affiche, et la panne se dit.
+        const notes = pannes.map(([nom, e]) => t('srcDown', nom + (/HTTP \d+/.test(e && e.message) ? ' (' + /HTTP \d+/.exec(e.message)[0] + ')' : '')));
+        if (pays === 'MX' && sansNom) notes.push(t('offAccents'));
+        if (notes.length) l.note = notes.join(' · ');
+        if (raison) l.raison = raison;
+        return l;
     }
 
     // ⑨ Les lieux Waze PARTOUT, par leur nom (demande de TxAgBQ sur Discuss, 01/11/2026 : « trouver le
@@ -3592,6 +3928,9 @@
     flex-shrink: 0; width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 50%;
     background: transparent; color: var(--wos-text2); font-size: 18px; line-height: 28px; cursor: pointer;
 }
+.wos-maj { flex-shrink: 0; width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 50%; background: #c62828; color: #fff; font-size: 16px; line-height: 26px; cursor: pointer; }
+.wos-maj[hidden] { display: none; }
+.wos-maj:focus-visible { outline: 2px solid var(--wos-blue); outline-offset: 1px; }
 .wos-fermer:hover { background: var(--wos-bg); color: var(--wos-text); }
 .wos-fermer:focus-visible { outline: 2px solid var(--wos-blue); outline-offset: 1px; }
 /* Fiche d'un éditeur */
@@ -3769,7 +4108,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         node: SVG('<circle cx="12" cy="12" r="3"/><path d="M12 3v6 M12 15v6 M3 12h6 M15 12h6"/>'),
         address: SVG('<path d="M4 11 L12 4 L20 11 V20 H4 Z"/><path d="M10 20 v-5 h4 v5"/>'),
         venue: SVG('<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>'),
+        // Plus produit depuis la 0.13.00 : une entreprise gardée dans les récents reste lisible.
         company: SVG('<path d="M4 20V9l5-3v3l5-3v3l6-3v14Z"/><path d="M8 13h2 M8 16h2 M13 13h2 M13 16h2"/>'),
+        pr: SVG('<path d="M7 21V8a5 5 0 0 1 10 0v13Z"/><path d="M10 11h4 M10 15h4"/>'),
         city: SVG('<path d="M3 21h18 M5 21V9l5-3v15 M10 21V4l9 4v13 M13 10h3 M13 13h3 M13 16h3"/>'),
         hazard: SVG('<path d="M12 3 L21 19 H3 Z"/><path d="M12 10v4 M12 16.5v.5"/>'),
         editor: SVG('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/>'),
@@ -3937,6 +4278,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         pal.innerHTML =
             '<div class="wos-tete" title="' + escHtml(t('winMove')) + '"><span class="wos-grip" aria-hidden="true">⠿</span><span class="wos-loupe">' + icone(22) + '</span>' +
             '<input id="wos-q" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="wos-liste" aria-autocomplete="list" placeholder="' + escHtml(t('phInput')) + '">' +
+            '<button type="button" class="wos-maj" id="wos-btn-maj" hidden>↻</button>' +
             '<button type="button" class="wos-fermer" title="' + escHtml(t('winClose')) + '" aria-label="' + escHtml(t('winClose')) + '">×</button></div>' +
             '<div class="wos-filtres" role="toolbar">' + FILTRES.map(f => '<button type="button" class="wos-filtre" data-f="' + f.id + '" aria-pressed="' + (f.id === filtre) + '">' + escHtml(t(f.t)) + '<span class="wos-nbf"></span></button>').join('') + '</div>' +
             '<div class="wos-liste" id="wos-liste" role="listbox" aria-label="' + escHtml(t('ariaList')) + '"></div>' +
@@ -3961,6 +4303,8 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         tete.addEventListener('dblclick', ev => { if (ev.target.closest('input, button')) return; geom = null; ecrireGeom(); appliquerGeom(); });
         pal.querySelectorAll('.wos-poignee').forEach(p => p.addEventListener('pointerdown', ev => geste(ev, p.getAttribute('data-dir'))));
         pal.querySelector('.wos-fermer').addEventListener('click', () => fermer());
+        pal.querySelector('#wos-btn-maj').addEventListener('click', () => window.open(URL_INSTALLER, '_blank', 'noopener'));
+        majRendre();
 
         champ.addEventListener('input', () => lancerRecherche());
         champ.addEventListener('keydown', surTouche);
@@ -3989,11 +4333,13 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
 
     // Le nombre de résultats de chaque filtre, affiché sur sa pastille quand on est dans « Tout ».
     const FILTRE_DU_GROUPE = { street: 'street', address: 'address', venue: 'venue', city: 'city', closure: 'closure', mte: 'mte', ur: 'ur',
-        hazard: 'map', rda: 'map', note: 'map', iga: 'map', editor: 'editor', google: 'google', discuss: 'discuss', company: 'venue' };
+        hazard: 'map', rda: 'map', note: 'map', iga: 'map', editor: 'editor', google: 'google', discuss: 'discuss', official: 'official' };
     function compterParFiltre(res, q) {
         if (!pal) return;
         const n = new Map();
-        if (filtre === 'all' && q) for (const r of res) { const f = FILTRE_DU_GROUPE[r.g]; if (f) n.set(f, (n.get(f) || 0) + 1); }
+        if (filtre === 'all' && q) for (const r of res) { const f = FILTRE_DU_GROUPE[r.g]; if (f) n.set(f, (n.get(f) || 0) + 1);
+            // Une ligne officielle compte aussi dans l'onglet de sa nature (voie, numéro, lieu, ville), qui la montre.
+            if (r.f && r.f !== f) n.set(r.f, (n.get(r.f) || 0) + 1); }
         pal.querySelectorAll('.wos-filtre').forEach(b => {
             const k = n.get(b.getAttribute('data-f'));
             b.querySelector('.wos-nbf').textContent = k ? String(k) : '';
@@ -4112,14 +4458,14 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         const idSeul = /^\s*\d{3,}(\s*,\s*\d{3,})*\s*$/.test(q) || /^\s*\d+\.\d+\.\d+\s*$/.test(q);
         let res = [];
         try {
-            const sansDirect = (f === 'address' && NUMERO.test(q)) || (idSeul && (f === 'ur' || f === 'closure'));
+            const sansDirect = (f === 'address' && NUMERO.test(q)) || (idSeul && (f === 'ur' || f === 'closure' || f === 'official'));   // Officiel : 34129 est un code INSEE, pas l'ID d'un carrefour au Chili
             const direct = q && !sansDirect ? await chercherDirect(q, centre) : [];
             res = direct.length && direct[0].k !== 'id' && f !== 'google' ? direct : direct.concat(f === 'google' ? [] : await chercherLocal(q || '@', f, vue));
         } catch (e) { log('recherche : ' + e.message); }
         if (f === 'editor') await majCandidats();
         if (gen !== genRecherche) return;
         // Les lignes trouvées par le SERVICE de l'éditeur (où que soit l'objet) ne coupent pas les autres sources :
-        // un SIREN à 9 chiffres peut être aussi un ID de segment, et les fermetures se cherchent par l'ID de leur
+        // les fermetures se cherchent par l'ID de leur
         // segment (audit 0.08 n° 1). Seul un objet désigné SANS ambiguïté (lien, coordonnées, objet chargé) arrête.
         const reseau = !!q && !res.some(r => r.g === 'direct' && r.k !== 'id' && !r.serveur);
         sources.attente = reseau;
@@ -4152,7 +4498,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         // Éditeurs du forum : dans « Tout », seulement si l'option Discuss est allumée (audit 0.07 n° 16).
         const lancer450 = {
             editor: !idSeul && (q.startsWith('@') || f === 'editor' || (f === 'all' && opts.discuss)),
-            company: opts.entreprises && pour('venue') && !q.startsWith('@') && (!idSeul || /^\d{9}(\d{5})?$/.test(q.replace(/\s/g, ''))),
+            official: opts.officiel && pour('official', 'street', 'address', 'venue', 'city') && !q.startsWith('@') && (sansGuillemets(q).trim().length >= 3 || (CJK.test(q) && q.length >= 2)) && (!idSeul || /^\d{5}$/.test(q)),
             mte: !idSeul && pour('mte') && q.length >= 3 && !q.startsWith('@'),
             discuss: !idSeul && opts.discuss && pour('discuss') && q.length >= 3 && !q.startsWith('@'),
         };
@@ -4171,7 +4517,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         // tapée était de trop (audit n° 52).
         minuterieDiscuss = setTimeout(() => {
             if (lancer450.editor) suivre(gen, 'editor', chercherEditeursWaze(q, f)).then(ajouter);
-            if (lancer450.company) suivre(gen, 'company', chercherEntreprises(q, f, centre)).then(ajouter);
+            if (lancer450.official) suivre(gen, 'official', chercherOfficiel(q, f, centre)).then(ajouter);
             if (lancer450.mte) suivre(gen, 'mte', chercherMte(q, f)).then(ajouter);
             if (lancer450.discuss) suivre(gen, 'discuss', chercherDiscuss(q, f)).then(ajouter);
             if (!sources.etat.size) { sources.attente = false; majEtat(); }
@@ -4182,7 +4528,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
     // Une source en panne ou encore en vol ne doit jamais passer pour « rien trouvé » (audit du
     // 30/10/2026, n° 1 : sur 9 services, seuls Google et Discuss signalaient un échec).
     let sources = { gen: 0, etat: new Map(), notes: [], raison: null, attente: false };
-    const NOMS_SOURCES = { lieuxWaze: 'srcVenueFar', company: 'optCompanies', editor: 'fEditor', closure: 'fClosure', ur: 'fUR', mte: 'fMte', address: 'fAddress', google: 'fGoogle', discuss: 'fDiscuss' };
+    const NOMS_SOURCES = { lieuxWaze: 'srcVenueFar', official: 'optOfficial', editor: 'fEditor', closure: 'fClosure', ur: 'fUR', mte: 'fMte', address: 'fAddress', google: 'fGoogle', discuss: 'fDiscuss' };
     let histoEnCours = false, navEnCours = false;   // ces deux-là écrivent leur propre état
     function suivre(gen, nom, promesse) {
         if (sources.gen !== gen) return promesse.catch(() => []);
@@ -4270,7 +4616,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
             : a.parDistance && b.parDistance ? parDistance(a, b) : b.rang - a.rang);
         // L'ordre des groupes suit leur meilleur résultat ; « Aller à » d'abord, Google en dernier
         // (il arrive après les autres : le placer ailleurs ferait sauter la liste).
-        const fin = { company: 1, discuss: 2, google: 3 };
+        const fin = { discuss: 1, google: 2 };
         // Le rang d'un groupe est celui de son MEILLEUR résultat, quel que soit l'ordre d'affichage.
         const rangMax = l => l.reduce((m, x) => Math.max(m, x.rang), -Infinity);
         let ordre = [...parGroupe.keys()].sort((a, b) => a === 'direct' ? -1 : b === 'direct' ? 1
@@ -4315,6 +4661,12 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
         if (filtre === 'discuss') return opts.discuss ? t('noResDiscuss') : t('srcOff');
         if (filtre === 'google') return opts.google ? t('noResGoogle') : t('srcOff');
         if (filtre === 'editor') return t('noResEditor');
+        // Pays sans source : la ligne d'état le dit déjà, et « le service ne trouve rien » serait faux.
+        if (filtre === 'official') {
+            const e = sources.etat.get('official');
+            // Aucune demande partie (saisie trop courte), ou panne déjà dite : jamais « le service ne trouve rien » (audit 0.13).
+            return !opts.officiel ? t('srcOff') : !e ? (/^(@|[gd]:)/i.test(champ.value.trim()) ? '' : t('offShort')) : sources.raison || sources.notes.length || e.etat === 'panne' ? '' : t('noResOfficial');
+        }
         return opts.google ? t('noResMove') : t('noResHint');
     }
 
@@ -4329,9 +4681,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
             liste.innerHTML = '<div class="wos-vide">' + (q && enVol()
                 ? '<b>' + escHtml(t('srcBusy')) + '</b>'
                 : q || filtre === 'editor'
-                ? '<b>' + escHtml(['mte', 'discuss', 'google'].includes(filtre) ? t('noResAny', q) : t('noRes', q || '@')) + '</b>' + escHtml(texteVide())
+                ? '<b>' + escHtml(['mte', 'discuss', 'google', 'official'].includes(filtre) ? t('noResAny', q) : t('noRes', q || '@')) + '</b>' + escHtml(texteVide())
                 : '<b>' + escHtml(t('emptyTitle')) + '</b>' + escHtml(t('emptyHint'))) + '</div>';
-            const vide = q || filtre === 'editor' ? (['mte', 'discuss', 'google'].includes(filtre) ? t('noResAny', q) : t('noRes', q || '@')) + ' ' + texteVide() : '';
+            const vide = q || filtre === 'editor' ? (['mte', 'discuss', 'google', 'official'].includes(filtre) ? t('noResAny', q) : t('noRes', q || '@')) + ' ' + texteVide() : '';
             annoncerNombre(q && !enVol() ? t('nRes', 0) : '', q && !enVol() ? vide : '');
             champ.removeAttribute('aria-activedescendant');
             dessinerActif();
@@ -5292,6 +5644,8 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
     function majRendre() {
         const e = document.getElementById('wos-sb-maj');
         if (e) { e.hidden = !majEnLigne; if (majEnLigne) e.querySelector('span').textContent = t('majBtn', majEnLigne); }
+        const b = pal && pal.querySelector('#wos-btn-maj');
+        if (b) { b.hidden = !majEnLigne; if (majEnLigne) { b.title = t('majBtn', majEnLigne) + ' — ' + t('majInstall'); b.setAttribute('aria-label', b.title); } }
     }
     function verifierMaj() {
         if (!URL_MAJ || !VER_RE.test(VERSION) || typeof GM_xmlhttpRequest !== 'function') return;
@@ -5346,7 +5700,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
     <div class="wos-sb-sec">&#x2699;&#xFE0F; ${t('sbOpts')}</div>
     ${interrupteur('wos-o-google', t('optGoogle'), opts.google, t('optGoogleHint'))}
     ${interrupteur('wos-o-discuss', t('optDiscuss'), opts.discuss, t('optDiscussHint'))}
-    ${interrupteur('wos-o-entreprises', t('optCompanies'), opts.entreprises, t('optCompaniesHint'))}
+    ${interrupteur('wos-o-officiel', t('optOfficial'), opts.officiel, t('optOfficialHint'))}
     ${interrupteur('wos-o-slash', t('optSlash'), opts.slash, t('optSlashHint'))}
     ${interrupteur('wos-o-bouton', t('optBtn'), opts.bouton, '')}
     ${interrupteur('wos-o-fermer', t('optClose'), opts.fermer, t('optCloseHint'))}
@@ -5354,7 +5708,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
     ${AIDE.map((s, i) => `
     <div class="wos-help-section">
         <button type="button" class="wos-help-hdr${i === 0 ? ' on' : ''}" data-aide="${s.id}" aria-expanded="${i === 0}">${t(s.t)} <span>${i === 0 ? '&#x25BC;' : REPLIE}</span></button>
-        <div class="wos-help-body" data-corps="${s.id}"${i === 0 ? '' : ' hidden'}>${s.id === 'type' ? t(s.b).replace('{N}', kmFermetures()) : s.id === 'ed' ? t(s.b) + '<p>' + t('hEdAll') + '</p>' : t(s.b)}</div>
+        <div class="wos-help-body" data-corps="${s.id}"${i === 0 ? '' : ' hidden'}>${s.id === 'type' ? t(s.b).replace('{N}', kmFermetures()).replace('</table>', () => t('hTypePr') + '</table>') : s.id === 'src' ? t(s.b) + '<p>' + t('hSrcOff') + '</p>' : s.id === 'ed' ? t(s.b) + '<p>' + t('hEdAll') + '</p>' : t(s.b)}</div>
     </div>`).join('')}
     <div class="wos-sb-links">&#x1F4AC; <a href="${URL_DISCUSS}" target="_blank" rel="noopener">${t('lnkDiscuss')}</a> &nbsp;&#xB7;&nbsp; &#x1F517; <a href="${URL_GF}" target="_blank" rel="noopener">GreasyFork</a> &nbsp;&#xB7;&nbsp; <a href="${URL_GH}" target="_blank" rel="noopener">GitHub</a></div>
     <p class="wos-sb-foot">&#x1F512; ${t('hSafeB')}</p>
@@ -5370,11 +5724,11 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .wos-nbt
             majRendre();
             const lier = (id, cle, apres) => {
                 const cb = res.tabPane.querySelector('#' + id);
-                cb.addEventListener('change', () => { opts[cle] = cb.checked; if (cle === 'entreprises') opts.entreprisesChoisi = true; ecrireOpts(); if (apres) apres(); });
+                cb.addEventListener('change', () => { opts[cle] = cb.checked; ecrireOpts(); if (apres) apres(); });
             };
             lier('wos-o-google', 'google');
             lier('wos-o-discuss', 'discuss');
-            lier('wos-o-entreprises', 'entreprises');
+            lier('wos-o-officiel', 'officiel');
             lier('wos-o-slash', 'slash');
             lier('wos-o-bouton', 'bouton', poserBoutonNatif);
             lier('wos-o-fermer', 'fermer');
